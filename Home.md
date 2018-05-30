@@ -18,6 +18,11 @@ L'output de SAMtools mpileup : un fichier BCF (binary call format) qui contient 
 ### Conversion du BCF en VCF
 SAMtools calls (v1.3) est utilisé pour parser le BCF et faire la conversion en VCF.
 # III - Pipeline GATK
-
-
-
+## BWA MEM v0.7.12 (12) 
+aligner chaque individu à la référence en alignan les reads de son séquençage à celle-ci
+## SAMtools fixmate v1.3 (5)
+convertir un fichier de sortie SAM en BAM
+## SAMtools sort v1.3 (5)
+créer un fichier ndx pour ls fichiers odonnées
+## Produire les detections de variants par GATK (6,7)
+### Haplotype Caller (v3.5) et BCFtools was use
