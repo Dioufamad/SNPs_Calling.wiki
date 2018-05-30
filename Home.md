@@ -4,4 +4,20 @@ Les SNPs sont des variations ponctuelles au niveau génomique et menant à un va
 2 Pipelines sont rapportés par Ricke et al., 2018 : un de SAMools et un autre de GATK
 # 1 - Pipeline SAMtools 
 ## BWA MEM v0.7.12 (12) 
-aligner chaque read des individus
+aligner chaque individu à la référence en alignan les reads de son séquençage à celle-ci
+## SAMtools fixmate v1.3 (5)
+convertir un fichier de sortie SAM en BAM
+## SAMtools sort v1.3
+ordonner les fichiers BAM suivant les coordonnées
+## SAMtools Index v1.3 
+recréer un index au fichier BAM ordonné
+## Produire les detections de variants
+### SAMtools v1.3 est utilisé. Ceci est fait par SAMtools mpileup. 
+L'input de SAMtool mpileup est un fichir de position créé et qui contient les chromosomes concernés et la position de chaque SNP.
+L'output de SAMtools mpileup : un fichier BCF (binary call format) qui contient les informations des variants sous format binaire.
+### Conversion du BCF en VCF
+SAMtools calls (v1.3) est utilisé pour parser le BCF et faire la conversion en VCF.
+
+
+
+
