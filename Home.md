@@ -24,5 +24,16 @@ aligner chaque individu à la référence en alignan les reads de son séquença
 convertir un fichier de sortie SAM en BAM
 ## SAMtools sort v1.3 (5)
 créer un fichier ndx pour ls fichiers odonnées
-## Produire les detections de variants par GATK (6,7)
-### Haplotype Caller (v3.5) et BCFtools was use
+## Produire les detections de variants par GATK (6,7) Haplotype Caller (v3.5)
+###  BCFtools est utilisé en 1ère étape : 
+output : un fichier VCF prduit à partir d'une liste de loci rsids
+En absence de rsid, les loci sont ajoutés manulmmenent
+### GATK HaplotypeCAler 
+il n'appelle de variants que pour les loci dans le VCF d'entrée
+
+# Exploitation de réultats 
+Dans les cas des pipeline 1 SAMtools comme celui GATK, un parseur peut être construit pur renvoyer : 
+* la profondeur d couverture total
+* les variatnts detectés (allèles)
+* le nombre de fois qu'un qu'un locus est présent sur un brin 
+
