@@ -37,3 +37,8 @@ Dans les cas des pipeline 1 SAMtools comme celui GATK, un parseur peut être con
 * les variatnts detectés (allèles)
 * le nombre de fois qu'un qu'un locus est présent sur un brin 
 
+# Comparaison de pipelines
+
+* Les runtimes des pipelines SAMtools et GATk sont comparées ici à un 3ème outil : SAMtools 7x plus rapide que GATK sous une puissance de calcul identique (3 threads).
+
+ 
