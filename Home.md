@@ -1,0 +1,1 @@
+Si pour 15 individus un protocole de SNP calling est demandé : 
