@@ -1,5 +1,12 @@
-Si pour 15 individus un protocole de SNP calling est demandé : 
-Les SNPs sont des variations ponctuelles au niveau génomique et menant à un variant allélique relativement important dans la population (comparé au trait de référence).
+# Introduction
+**Demande :** Si pour 15 individus un protocole de SNP calling est demandé : 
+**Definition :** Les SNPs sont des variations ponctuelles au niveau génomique et menant à un variant allélique relativement important dans la population (comparé au trait de référence). La notion d fréquence est ici importante et requise pour qu'une variation soit considérée comme SNP.
+**Besoin :** Dans le cadre d'analyses de diversité, nous pouvons nous poser des questions sur les variations au niveau phénotypique (ensemble des traits observables chez un individu). Or,le phénotype peut être rapporté au génotype (la séquence génétique ayant codé pour ce caractère) chez un individu. Alors, dans une population, la diversité  entre sous-groupes pour un caractère considéré peut etre mieux comprise en : 
+* en reçensant les genotypes présents dans cette population (genotypage)
+* en mettant en relation certains phénotypes à des genotypes
+
+Genotypage : recençer les génotypes présents commence par reconnaitre pour un locus plusieurs configurations de la séquence à cette position. Séquencer les chantillons recoltés puis montrer sur ces séquences obtenues une différence avec une séquence de référence. L'échantillonnage doit etre représentatif de la population pour ne pas surestimer ni sous estimer la fréquence d'un variant.
+
 # II - Données traitées
 2 Pipelines sont rapportés par Ricke et al., 2018 : un de SAMools et un autre de GATK
 # II - Pipeline SAMtools 
@@ -39,6 +46,8 @@ Dans les cas des pipeline 1 SAMtools comme celui GATK, un parseur peut être con
 
 # Comparaison de pipelines
 
-* Les runtimes des pipelines SAMtools et GATk sont comparées ici à un 3ème outil : SAMtools 7x plus rapide que GATK sous une puissance de calcul identique (3 threads).
+* Les runtimes des pipelines SAMtools et GATk sont comparées par Ricke et al., 2018 à un 3ème outil : SAMtools 7x plus rapide que GATK sous une puissance de calcul identique (3 threads) .
+* GATK a arrété son support pour les plateformes Ion Torrent.
+* Le pipeline SAMtools a de bonnes performances pour tous les SNP autosomaux. Cependant dans le cas où l'on aligne des reads de génomes humaines à leur référence, ~50% des SNP du chr Y sont alignés au chr X pour ce qui est de la région pseudoautosomale (PAR).
 
  
