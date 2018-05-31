@@ -4,12 +4,17 @@
 **Definition :** Les SNPs sont des variations ponctuelles au niveau génomique et menant à un variant allélique relativement important dans la population (comparé au trait de référence). La notion d fréquence est ici importante et requise pour qu'une variation soit considérée comme SNP.
 
 **Besoin :** Dans le cadre d'analyses de diversité, nous pouvons nous poser des questions sur les variations au niveau phénotypique (ensemble des traits observables chez un individu). Or,le phénotype peut être rapporté au génotype (la séquence génétique ayant codé pour ce caractère) chez un individu. Alors, dans une population, la diversité  entre sous-groupes pour un caractère considéré peut etre mieux comprise en : 
-* reçensant les genotypes présents dans cette population (genotypage)
+* reçensant pour une séquence d'intéret les sites ayant des variations au sein de la population
+* énumérant parmi ces sites ceux qui sont significatifs cmparé au % du site majoritairemnt retrouvé jusque là (SNP)
+* estimant les genotypes présents dans cette population (genotypage)
 * mettant en relation certains phénotypes à des genotypes
 
-**Genotypage :** recençer les génotypes présents commence par reconnaitre pour un locus plusieurs configurations de la séquence à cette position. Séquencer les chantillons recoltés puis montrer sur ces séquences obtenues une différence avec une séquence de référence. L'échantillonnage doit etre représentatif de la population pour ne pas surestimer ni sous estimer la fréquence d'un variant.
+**Différence entre SNP et genotype :** 
 
 # II - Données traitées
+
+* recençer les génotypes présents commence par reconnaitre pour un locus plusieurs configurations de la séquence à cette position. Séquencer les chantillons recoltés puis montrer sur ces séquences obtenues une différence avec une séquence de référence. L'échantillonnage doit etre représentatif de la population pour ne pas surestimer ni sous estimer la fréquence d'un variant.
+
 Nous choissionns de nous concentrer sur les données issues de technologies de séquençage dites de 2nd génération. 
 Leurs avantages sont : 
 * un débit 100 fois plus rapide que celui proposé par la Sanger sequencing
