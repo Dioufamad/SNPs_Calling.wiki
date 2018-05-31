@@ -1,19 +1,22 @@
 # Introduction
-**Demande :** Si pour 15 individus un protocole de SNP calling est demandé : 
+**Demande :** un protocole de SNP calling pour 15 individus 
 
-**Definition :** Les SNPs sont des variations ponctuelles au niveau génomique et menant à un variant allélique relativement important dans la population (comparé au trait de référence). La notion d fréquence est ici importante et requise pour qu'une variation soit considérée comme SNP.
+**Definition :** Les SNPs sont des variations ponctuelles au niveau génomique menant à un variant allélique relativement important dans la population (comparé au trait de référence). La notion de fréquence est ici importante et requise pour qu'une variation soit considérée comme SNP.
 
-**Besoin :** Dans le cadre d'analyses de diversité, nous pouvons nous poser des questions sur les variations au niveau phénotypique (ensemble des traits observables chez un individu). Or,le phénotype peut être rapporté au génotype (la séquence génétique ayant codé pour ce caractère) chez un individu. Alors, dans une population, la diversité  entre sous-groupes pour un caractère considéré peut etre mieux comprise en : 
+**Besoin :** Dans le cadre d'analyses de diversité, nous pouvons nous poser des questions sur l'origine des variations au niveau phénotypique (phénotype = ensemble des traits observables chez un individu). Or,le phénotype peut être rapporté au génotype (la séquence génétique ayant codé pour ce caractère) chez un individu. Alors, dans une population, la diversité  entre sous-groupes pour un caractère considéré peut etre mieux comprise en : 
 * reçensant pour une séquence d'intéret les sites ayant des variations au sein de la population
-* énumérant parmi ces sites ceux qui sont significatifs cmparé au % du site majoritairemnt retrouvé jusque là (SNP)
+* énumérant,pour chaque site, les variations qui sont significatifs comparé au % du site majoritairemnt retrouvé jusque-là (SNP)
 * estimant les genotypes présents dans cette population (genotypage)
 * mettant en relation certains phénotypes à des genotypes
 
-**Différence entre SNP et genotype :** 
+**Différence entre SNP calling et genotype calling:** 
+* La présence d'un SNP est conclut par la detection d'une variation d'un site par rapport à la référence pour ce même site. Pour un seul individu, une variation montre cela que l'individu soit homozygote ou heterozygote pour ce site; pour plusieurs individus, un SNP est montré chaque fois qu'un individu, homozygote ou heterozygote, porte une base différente de la référence à ce site. 
+* Le génotype : est l'estimation des bases modifiées ou non modifiées pour un site en considérant tous les allèles possédés par l'individu à cette localisation.
+
+**Schéma de travail :** Nous voulons mettre sur pied un protocole de SNP Calling. Nous allons ici donner des outils pour les différentes étapes. Nous expliquerons, à chaque fois, pourquoi nous avons choisi cet outil. Nous choisissons surtout de nous focaliser sur ce qui est fait depuis les fichiers issus du séquençage à l'obtention de variants et genotypes 
 
 # II - Données traitées
-
-* recençer les génotypes présents commence par reconnaitre pour un locus plusieurs configurations de la séquence à cette position. Séquencer les chantillons recoltés puis montrer sur ces séquences obtenues une différence avec une séquence de référence. L'échantillonnage doit etre représentatif de la population pour ne pas surestimer ni sous estimer la fréquence d'un variant.
+Ce sont des reads issus du séquençage fait avec une technologie de 2nd génération. Ils sont le plus souvent dans des fichiers .fastq.
 
 Nous choissionns de nous concentrer sur les données issues de technologies de séquençage dites de 2nd génération. 
 Leurs avantages sont : 
@@ -26,7 +29,12 @@ Leurs avantages sont :
 Un point d'attention : technologie à haut débit => analyse sensible à des erreurs de la technologie
 Conséquence : utiliser les donées de 2nde génération NGS pour de bons résultats dépend aussi de faire une sélection d'outils bioinformatiques fiables et adaptés.
 
-Schéma de travail : Nous voulons mettre sur pied un protocole de SNP Calling. Nous allons ici donner des outils pour les différentes étapes. Nous expliquerons, à chaque fois, pourquoi nous avons choisi cet outil. 
+## Comment avoir les données de séquençage : 
+* Un échantillonnage représentatif de la population (pour ne pas surestimer ni sous estimer la fréquence d'un variant) est fait.
+* Extraction de l'ADN > Fragmentation de l'ADN > Creation de Librairie > Séquençage > fichiers .fastq
+
+## Montrer sur ces séquences obtenues une variation d'une base à un site par rapport à une séquence de référence.
+
 
 # III - La detection des SNP : 
 elle inclut 2 tâches : 
@@ -54,7 +62,7 @@ Un meilleur soft pour l'alignement devrai supporter le paired-end mode pour un a
 * rapport de statistiques d'alignements (automatique avec certains aligners (MOSAIK, Bowti, SOAP2), mais pour BWA SAMtools flagstat)
 * Enlever les duplicats : les duplicats sont des paires de reads présentes plusieurs fois à travers les données au lieu d'une fois. Leur impact est qu'en ne les enlevant pas la profondeur de couverture est faussée. Cmd : samtools rmdup
 
-## La detection proprement die des SNP
+## La detection proprement dite des SNP
 elle est faite par des SNP ou genotype callers.2 types: 
 * ceux utilisant une approche heuristique
 * ceux utilisant une approche probabiliste
