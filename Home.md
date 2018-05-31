@@ -35,12 +35,32 @@ Pour la plupart des outils d'alignment, l'alignment commence par une 1ère étap
 * ceux basés sur le tri des suffixes/prefixes : avantage = memory-efficient et plus rapide ; inconvenient = moins précis (ex : BWA utilise l'algo BWT, SOAP3 utilise la 2 BWT)
 * ceux basés sur les tables de hashage : avantage = plus sensiblle; Inconvenient = plus lent (ex: BFAST utilise le spaced seed,SSAHA2 utilise le Q-gram filter and multiple seeds, Novoalign utilise le seed extensionSHMAQ, etc.) 
 NB : des exceptions. ex : Slider Software dédié aux sorties de séquenceur Illumina. il fait un merge-sorting des sous séquences de la ref et des reads.
+### l'alignement proprement dit
+2 algorithms, indépendamment de la méthode d'indexation choisie : 
+* algo Smith-Waterman
+* algo Needle-Wunsch
+
+Selon le soft utilisé, l'alignment pourra avoir des gaps ou non. Autoriser les gaps est préférable si par la suite l'aignement est utilisé pour detecter des réarrangments génomiques.
+Un meilleur soft pour l'alignement devrai supporter le paired-end mode pour un alignement d'une plus longue séquence et améliorer la qualité d'alignement.
+
+### Etape de post-traitement après lalignement :
+3 étapes faisable avec SAMtools :  
+* conversion du format SAM au format BAM : avantage = reduction taille des fichiers, standardisation à un même format pour les variant callers. Cmd : samtools view
+* rapport de statistiques d'alignements (automatique avec certains aligners (MOSAIK, Bowti, SOAP2), mais pour BWA SAMtools flagstat)
+* Enlever les duplicats : les duplicats sont des paires de reads présentes plusieurs fois à travers les données au lieu d'une fois. Leur impact est qu'en ne les enlevant pas la profondeur de couverture est faussée. Cmd : samtools rmdup
 
 ## La detection proprement die des SNP
 elle est faite par des SNP ou genotype callers.2 types: 
 * ceux utilisant une approche heuristique
 * ceux utilisant une approche probabiliste
 
+IV - Le SNP calling 
+1 - pré-traitemet avant le SNP calling
+* des artefacts au cours de l'alignement peut mener à un mismatch à certaines positions et donc de faux-positifs en SNP calling. Des outils permettnt des realignement locaux (inclus dans GATK)
+* Le Phred score es la forme sous laquelle le sequencur exprime la qualité de la base. Pour que ce Phred score soit une estimation plus précise de ce qu'est la nouvelle probabilité de mismatching après le(s) realignement(s) locaux (fait dans GATK avec cmd recalibrate)
+
+Solutions : 
+* SAMtools assigne à chaque alignement un base alignement quality (BAQ) score. Il est bas pour une base en mismatch dû à un artefact
 
 2 Pipelines sont rapportés par Ricke et al., 2018 : un de SAMools et un autre de GATK.
 # IV - Pipeline SAMtools 
