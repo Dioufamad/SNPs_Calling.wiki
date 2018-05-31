@@ -21,16 +21,21 @@ Leurs avantages sont :
 Un point d'attention : technologie à haut débit => analyse sensible à des erreurs de la technologie
 Conséquence : utiliser les donées de 2nde génération NGS pour de bons résultats dépend aussi de faire une sélection d'outils bioinformatiques fiables et adaptés.
 
-Schéma de travail : Nous allons ici donner des outils en décrire des points de méthodologie.
+Schéma de travail : Nous voulons mettre sur pied un protocole de SNP Calling. Nous allons ici donner des outils pour les différentes étapes. Nous expliquerons, à chaque fois, pourquoi nous avons choisi cet outil. 
 
 # III - La detection des SNP : 
 elle inclut 2 tâches : 
 * alignement à un genome de reference
 * la detection proprement dite des SNP
 ## L'alignement :
-2 types d'algorythmes (:  
-* ceux basés sur le tri des suffixes : avantage = memory-efficient et plus rapide ; inconvenient = moins précis
-* ceux basés sur les tables de hashage : avantage = plus sensiblle; Inconvenient = plus lent
+il s'agit de l'alignement des shorts reads obtenus au séquençage sur un génome dit référence. Il peut être un génome de référence comme il en existe actuellement pour beaucoup d'espèces ou un assemblage. L'objectif de l'alignement est de comparer un read donné à une séquence conue et d'nregistrer le resultat de cette comparaison.
+Pour la plupart des outils d'alignment, l'alignment commence par une 1ère étape d'indexation puis suit létape d'alignement proprement dit. 
+### L'indexation se fait pour la référence et/ou les reads à aligner. Les aligneurs les pls récents (ex : Bowtie2) indexent la référence car il est plus avantageux d'indexer une fois dans le cas de la réf que plusieurs fois , cas de reads.
+2 types d'algorythmes d'indexation:  
+* ceux basés sur le tri des suffixes/prefixes : avantage = memory-efficient et plus rapide ; inconvenient = moins précis (ex : BWA utilise l'algo BWT, SOAP3 utilise la 2 BWT)
+* ceux basés sur les tables de hashage : avantage = plus sensiblle; Inconvenient = plus lent (ex: BFAST utilise le spaced seed,SSAHA2 utilise le Q-gram filter and multiple seeds, Novoalign utilise le seed extensionSHMAQ, etc.) 
+NB : des exceptions. ex : Slider Software dédié aux sorties de séquenceur Illumina. il fait un merge-sorting des sous séquences de la ref et des reads.
+
 ## La detection proprement die des SNP
 elle est faite par des SNP ou genotype callers.2 types: 
 * ceux utilisant une approche heuristique
@@ -38,7 +43,7 @@ elle est faite par des SNP ou genotype callers.2 types:
 
 
 2 Pipelines sont rapportés par Ricke et al., 2018 : un de SAMools et un autre de GATK.
-# II - Pipeline SAMtools 
+# IV - Pipeline SAMtools 
 ## BWA MEM v0.7.12 (1) 
 aligner chaque individu à la référence en alignan les reads de son séquençage à celle-ci
 ## SAMtools fixmate v1.3 (2)
@@ -53,7 +58,7 @@ L'input de SAMtool mpileup est un fichir de position créé et qui contient les 
 L'output de SAMtools mpileup : un fichier BCF (binary call format) qui contient les informations des variants sous format binaire.
 ### Conversion du BCF en VCF
 SAMtools calls (v1.3) est utilisé pour parser le BCF et faire la conversion en VCF.
-# III - Pipeline GATK
+# V - Pipeline GATK
 ## BWA MEM v0.7.12  (1)
 aligner chaque individu à la référence en alignan les reads de son séquençage à celle-ci
 ## SAMtools fixmate v1.3 (2)
