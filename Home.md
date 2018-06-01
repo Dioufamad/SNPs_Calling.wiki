@@ -17,7 +17,9 @@
 **Schéma de travail :** Nous voulons mettre sur pied un protocole de SNP Calling. Nous allons ici donner des outils pour les différentes étapes. Nous expliquerons, à chaque fois, pourquoi nous avons choisi cet outil. Nous choisissons surtout de nous focaliser sur ce qui est fait depuis les fichiers issus du séquençage à l'obtention de variants et genotypes 
 
 # II - Données traitées
-Ce sont des reads issus du séquençage fait avec une technologie de 2nd génération. Ils sont le plus souvent dans des fichiers .fastq.
+Ce sont : 
+* des reads issus du séquençage fait avec une technologie de 2nd génération. Ils sont le plus souvent dans des fichiers .fastq.
+* la séquence de référence (génome de référence ou assemblage) : fichier auformat .fasta
 
 Nous choissionns de nous concentrer sur les données issues de technologies de séquençage dites de 2nd génération. 
 Leurs avantages sont : 
@@ -49,8 +51,10 @@ Pour la plupart des outils d'alignment, l'alignment commence par une 1ère étap
 se fait pour la référence et/ou les reads à aligner. Les aligneurs les pls récents (ex : Bowtie2) indexent la référence car il est plus avantageux d'indexer une fois dans le cas de la réf que plusieurs fois , cas de reads.
 2 types d'algorythmes d'indexation:  
 * ceux basés sur le tri des suffixes/prefixes : avantage = memory-efficient et plus rapide ; inconvenient = moins précis (ex : BWA utilise l'algo BWT, SOAP3 utilise la 2 BWT)
-* ceux basés sur les tables de hashage : avantage = plus sensiblle; Inconvenient = plus lent (ex: BFAST utilise le spaced seed,SSAHA2 utilise le Q-gram filter and multiple seeds, Novoalign utilise le seed extensionSHMAQ, etc.) 
-NB : des exceptions. ex : Slider Software dédié aux sorties de séquenceur Illumina. il fait un merge-sorting des sous séquences de la ref et des reads.
+* ceux basés sur les tables de hashage : avantage = plus sensiblle; Inconvenient = plus lent (ex: BFAST utilise le spaced seed,SSAHA2 utilise le Q-gram filter and multiple seeds, Novoalign utilise le seed extension) 
+* NB : des exceptions. ex : Slider Software dédié aux sorties de séquenceur Illumina. il fait un merge-sorting des sous séquences de la ref et des reads.
+
+=> le choix portera sur un algo basé sur tri des sufixes/préfixes. BWA a 3 algo mais MEM est le récent et celui est le plus rattaché aux données de haute qualité. En plus, BWA MEM supporte les alignements splits en ayant à l'esprit l'idée d fournir aussi les fichiers bam à d'autres detcteurs de SV. NB : BWA MEM est rapporté comme le mieux adapté pour les reads entre 70 et 100 pb d'Illumina. Ceci est un avantage mais ne conaissant ni la taille ni l'origine de nos donées encore cela reste un atout si de telles données sont utilisées.
 
 ### 1 - 2 l'alignement proprement dit : 
 2 algorithms, indépendamment de la méthode d'indexation choisie : 
@@ -121,8 +125,35 @@ Dans les cas des pipeline 1 SAMtools comme celui GATK, un parseur peut être con
 * Les runtimes des pipelines SAMtools et GATk sont comparées par Ricke et al., 2018 à un 3ème outil : SAMtools 7x plus rapide que GATK sous une puissance de calcul identique (3 threads) .
 * GATK a arrété son support pour les plateformes Ion Torrent.
 * Le pipeline SAMtools a de bonnes performances pour tous les SNP autosomaux. Cependant dans le cas où l'on aligne des reads de génomes humains à leur référence, ~50% des SNP du chr Y sont alignés au chr X pour ce qui est de la région pseudoautosomale (PAR).
+* en tant que softs de calling, SAMtools (samtools mpileup) et GATK (UnifiedGenotyper) font ont les memes accomplissements (bam en entrée, vcf en sortie, realignement, recalibrage, singl comme multi-sample, calls=SNP+Indels,Linux). Cepednant, GATK supporte le multi-threading.
+
+# Pipeline retenu (basé sur BWA, SAMtools & GATK)
+**Analyse qualité des reads**
+1 - cutadapt : nettoyage de reads (avantage = je le connais mieux que d'autres comme trimmomatic)
+2 - fastqc : analyse de la qualité des reads (avantage = je le connais mieux et donc je peux mieux comprendre l'état de mes reads)
+**Alignement**
+3 - BWA MEM : bon compromis entre vitesse et sensibilité (% reads alignés) (output = SAM)
+**Post-traitement de l'alignement**
+4 - samtools view (-S -b) : genère un BAM depuis le SAM d'entrée (taille réduite)
+5 - samtools sort : ordonner le BAM (requis par les étapes suivantes)
+6 - samtools index : indexer le BAM (requis par les étapes suivantes)
+7 - samtools rmdup : enlever les duplicats de la PCR sinon la couverture est faussée or celle-ci est utilisée par les softs de calling et la conséquence serait des genotypes surestimés
+8 - samtools flafstat : genere une fiche de stats sur l'alignement afin de vérifier sa qualité avant de continuer. surveiller le % de reads alignés : s'il est bas, sequençage de basse qualité pour les reads utilisés ou référence incomplete.
+**Pré-traitement au calling**
+9 - gatkRealignerTargetCreator : realignement (etape 1/2)
+10 - gatkIndelRealigner : realignement (etape 2/2)
+11 - gatkBaseRecalibrator : recalibrage qualité des bases (etape 1/2)
+12 - gatkPrintReads : recalibrage qualité des bases (etape 2/2)
+**Calling**
+13 - Unified Genotyper : calling proprement dit
 
 
- # Bibliographie : 
+# Notes
+GATK : Genome Analysis Toolkit
+
+# Conclusion 
+Les softs utilisés pour un pipeline de detection de SNP sont nombreux et changent très rapidement. L'important est de surtout comprendre les différences entre algorithmes. Ceci permet de customiser un pipeline déja créé selon le but de l'analyse, la taille de nos reads après nettoyage, et le couple (taille de nos données, plateform de calcul disponile).
+ 
+# Bibliographie : 
 (1) Li H, Durbin R. Fast and accurate short read alignment with Burrows- Wheeler transform. Bioinformatics 2009;25(14):1754–60.
 (2) Li H, Handsaker B, Wysoker A, Fennell T, Ruan J, Homer N, et al. The Sequence Alignment/Map format and SAMtools. Bioinformatics 2009;25 (16):2078–9.
