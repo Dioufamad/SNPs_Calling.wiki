@@ -36,7 +36,7 @@ Conséquence : utiliser les donées de 2nde génération NGS pour de bons résul
 * Un échantillonnage représentatif de la population (pour ne pas surestimer ni sous estimer la fréquence d'un variant) est fait.
 * Extraction de l'ADN > Fragmentation de l'ADN > Creation de Librairie > Séquençage > fichiers .fastq
 
-**Nous devons montrer sur ces reads que, lorsqu'ils sont alignés à une référence, ils continnent une variation d'une base à un site par rapport à cette référence.**
+**Lorsque ces reads sont alignés à une référence, nous devons faire resortir les sites où ils contiennent une variation d'une base à un site par rapport à cette référence.**
 
 # III - La detection des SNP : partie théorique
 elle inclut 2 tâches : 
@@ -44,7 +44,7 @@ elle inclut 2 tâches :
 * la detection proprement dite des SNP
 
 ## 1 - L'alignement :
-il s'agit de l'alignement des shorts reads obtenus au séquençage sur un génome dit référence. Il peut être un génome de référence comme il en existe actuellement pour beaucoup d'espèces ou un assemblage. L'objectif de l'alignement est de comparer un read donné à une séquence conue et d'nregistrer le resultat de cette comparaison.
+il s'agit de l'alignement des shorts reads obtenus au séquençage sur un génome dit référence. Il peut être un génome de référence comme il en existe actuellement pour beaucoup d'espèces ou un assemblage. L'objectif de l'alignement est de comparer un read donné à une séquence connue et d'enregistrer le resultat de cette comparaison.
 Pour la plupart des outils d'alignment, l'alignment commence par une 1ère étape d'indexation puis suit létape d'alignement proprement dit.
  
 ### 1 - 1 L'indexation : 
@@ -61,8 +61,8 @@ se fait pour la référence et/ou les reads à aligner. Les aligneurs les pls r�
 * **algo Smith-Waterman**
 * **algo Needle-Wunsch**
 
-Selon le soft utilisé, l'alignment pourra avoir des gaps ou non. Autoriser les gaps est préférable si par la suite l'aignement est utilisé pour detecter des réarrangments génomiques.
-Un bon soft pour l'alignement devrai supporter le paired-end mode pour un alignement d'une plus longue séquence et améliorer la qualité d'alignement.
+Selon le soft utilisé, l'alignment pourra avoir des gaps ou non. Autoriser les gaps est préférable si par la suite l'alignement est utilisé pour detecter des réarrangments génomiques.
+Un bon soft pour l'alignement devrait supporter le paired-end mode pour un alignement d'une plus longue séquence et améliorer la qualité d'alignement.
 
 ## 2 - Etape de post-traitement après lalignement :
 3 étapes faisable avec SAMtools :  
