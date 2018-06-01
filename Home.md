@@ -66,10 +66,10 @@ Un bon soft pour l'alignement devrait supporter le paired-end mode pour un align
 
 ## 2 - Etape de post-traitement après lalignement :
 3 étapes faisable avec SAMtools :  
-* **conversion du format SAM au format BAM **: avantage = reduction taille des fichiers, standardisation à un même format pour les variant callers. Cmd : samtools view
+* **conversion du format SAM au format BAM :** avantage = reduction taille des fichiers, standardisation à un même format pour les variant callers. Cmd : samtools view
 * **rapport de statistiques d'alignements** (automatique avec certains aligners (MOSAIK, Bowti, SOAP2), mais pour BWA SAMtools flagstat)
-* Enlever les duplicats : les duplicats sont des paires de reads présentes plusieurs fois à travers les données au lieu d'une fois. Leur impact est qu'en ne les enlevant pas la profondeur de couverture est faussée. Cmd : samtools rmdup
-NB : les duplicats peuvent aussi être enlevés avec PicardtoolsMarkDuplicates plus tard dans le workflow
+* **Enlever les duplicats :** les duplicats sont des paires de reads présentes plusieurs fois à travers les données au lieu d'une fois. Leur impact est qu'en ne les enlevant pas la profondeur de couverture est faussée. Cmd : samtools rmdup
+**NB :** les duplicats peuvent aussi être enlevés avec PicardtoolsMarkDuplicates plus tard dans le workflow
 
 ### 3 - pré-traitement avant le SNP calling
 * réalignement local : des artefacts au cours de l'alignement peut mener à un mismatch à certaines positions et donc de faux-positifs en SNP calling. Des outils permettnt des realignement locaux (inclus dans GATK)
@@ -78,9 +78,9 @@ NB : les duplicats peuvent aussi être enlevés avec PicardtoolsMarkDuplicates p
 * Solutions de SAMtools pour realignement et recalibrage : SAMtools assigne à chaque alignement un base alignement quality (BAQ) score. Il est bas pour une base en mismatch dû à un artefact
 
 ## 4 - SNP Calling
-La detection proprement dite des SNP
+La detection proprement dite des SNP 
 elle est faite par des SNP ou genotype callers. 2 types: 
-* **ceux utilisant une approche heuristique : ** variant calling basé sur de multiple source d'informations concernant la structure et la qualité des données. Moins utilisés du fait de leur demande en calcul. Ex : VarScan2. Un caller basé sur un algo heuristique determine le genotype en se basant sur des seuils pour la profondeur de couv (minimum 33), la qualité de la base (minimum 20) et la fréquence de l'allèle du variant (minimum 0.08); cela est  suivi par un test exact de Fisher sur le nombre de reads supportant chaque allèle en comparant avec la distribution attendue si l'on considère les erreurs de séqueçage seulement
+* **ceux utilisant une approche heuristique :** variant calling basé sur de multiple source d'informations concernant la structure et la qualité des données. Moins utilisés du fait de leur demande en calcul. Ex : VarScan2. Un caller basé sur un algo heuristique determine le genotype en se basant sur des seuils pour la profondeur de couv (minimum 33), la qualité de la base (minimum 20) et la fréquence de l'allèle du variant (minimum 0.08); cela est  suivi par un test exact de Fisher sur le nombre de reads supportant chaque allèle en comparant avec la distribution attendue si l'on considère les erreurs de séqueçage seulement
 * **ceux utilisant une approche probabiliste :** basée sur des mesures statistiques reflétant l'incertitude des genotypes estimés.  Plus d'iformations telles les frequences allèliques peuvent être incluses dans l'analyse. le calling est ici basé sur un calcul de vraisemblance pavec le théorème de Bayes. Après l'étape de realignement et recalibration en prétraitement du calling, les vraisemblances de chaque genotype possible (homozygote de l'allèle de ref, homozygote d'un allèle alternatif ou heterozygote) sont calculées en se basant sur les scores de qualité et le decompte d'un allèle parmi les reads à ce site de SNP; en se basant sur le framework Bayesien, la vraismblance calculée est combinée à une probabilité antérieure au genotypage pour donner une probabilité postérieure au genotypage; le genotype ayant la pls haute probabilité postérieure au genotypage est choisi. Ex: SAMtools et GATK sont tous deux basés sur cette approche probabiliste utilsant le principe Bayesien. samtools mpileup les infos dans un BAM et calcule la vraisemblance des données pour chaque gentype possible; bcftools applique la probabilité postérieure au gentypage et fait le SNP calling
 
 # IV - La detection des SNP : partie pratique
