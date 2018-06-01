@@ -129,16 +129,17 @@ Dans les cas des pipeline 1 SAMtools comme celui GATK, un parseur peut être con
 
 # Pipeline retenu (basé sur BWA, SAMtools & GATK)
 **Analyse qualité des reads**
-1 - cutadapt : nettoyage de reads (avantage = je le connais mieux que d'autres comme trimmomatic)
-2 - fastqc : analyse de la qualité des reads (avantage = je le connais mieux et donc je peux mieux comprendre l'état de mes reads)
+1 - fastqc : analyse de la qualité des reads (avantage = je le connais mieux et donc je peux mieux comprendre l'état de mes reads). fait ici pour voir la qualité des reads avant trimming
+2 - cutadapt : nettoyage de reads (avantage = je le connais mieux que d'autres comme trimmomatic)
+3 - fastqc : analyse de la qualité des reads (avantage = je le connais mieux et donc je peux mieux comprendre l'état de mes reads). fait ici pour voir la qualité des reads après trimming
 **Alignement**
-3 - BWA MEM : bon compromis entre vitesse et sensibilité (% reads alignés) (output = SAM)
+4 - BWA MEM (-r str): bon compromis entre vitesse et sensibilité (% reads alignés) (output = SAM). ne pas oublier d'ajouter les readgroups
 **Post-traitement de l'alignement**
-4 - samtools view (-S -b) : genère un BAM depuis le SAM d'entrée (taille réduite)
-5 - samtools sort : ordonner le BAM (requis par les étapes suivantes)
-6 - samtools index : indexer le BAM (requis par les étapes suivantes)
-7 - samtools rmdup : enlever les duplicats de la PCR sinon la couverture est faussée or celle-ci est utilisée par les softs de calling et la conséquence serait des genotypes surestimés
-8 - samtools flafstat : genere une fiche de stats sur l'alignement afin de vérifier sa qualité avant de continuer. surveiller le % de reads alignés : s'il est bas, sequençage de basse qualité pour les reads utilisés ou référence incomplete.
+5 - samtools view (-S -b) : genère un BAM depuis le SAM d'entrée (taille réduite)
+6 - samtools sort : ordonner le BAM (requis par les étapes suivantes)
+7 - samtools index : indexer le BAM (requis par les étapes suivantes)
+NB : samtools rmdup : enlever les duplicats de la PCR sinon la couverture est faussée or celle-ci est utilisée par les softs de calling et la conséquence serait des genotypes surestimés (est utilisé dans certains pipelines pour être sur de très tot enlever les duplicats cependant je les veux dans mes stats et aussi j'ai pt mark duplicates après pour le faire)
+8 - samtools flagstat : genere une fiche de stats sur l'alignement afin de vérifier sa qualité avant de continuer. surveiller le % de reads alignés : s'il est bas, sequençage de basse qualité pour les reads utilisés ou référence incomplete.
 **Pré-traitement au calling**
 9 - gatkRealignerTargetCreator : realignement (etape 1/2)
 10 - gatkIndelRealigner : realignement (etape 2/2)
@@ -146,7 +147,11 @@ Dans les cas des pipeline 1 SAMtools comme celui GATK, un parseur peut être con
 12 - gatkPrintReads : recalibrage qualité des bases (etape 2/2)
 13 - picardToolsMarkDuplicates (REMOVE_DUPLICATES=true) : marque et enlève les duplicats de paires de reads pour que dans la suite on puisse travailler avec des paires uniques. Avantage = cela rectifie la profondeur de couverture augmentée par les duplicats or celle-ci est utilisée pour l'estimation des genotypes. Expliquée d'une autre manière, les models statistiques utilisés par les callers se basent sur l'indépendance : si les duplicats proviennent d'artefacts de PCR alors cette notion d'indépendance s'écroule.
 **Calling**
-13 - gatkHaplotypeCAller : calling proprement dit  vs 13 - samtools mpileup
+14 - gatkHaplotypeCaller (-T HaplotypeCaller): calling proprement dit. HC a de meilleures performances eentermes de nombre de detection de SNP et Indels que UnifiedGenotypeCaller. Sortie = un vcf non filtré contenant tous les variants trouvé sans restriction de type, de score de qualité sur sites ou de d'échantillons
+**Restriction des résultats du calling**
+15 - gatkVariantFiltration (-T VariantFiltration couples (--filterName " " --filterExpression " ")) : ajoute à la colonne FILTER un "pass" si l'entrée respecte certains critères tel que le score de qualité des sites, la profondeur (nbre de reads) au site, etc . (https://software.broadinstitute.org/gatk/documentation/tooldocs/3.8-0/org_broadinstitute_gatk_tools_walkers_filters_VariantFiltration.php). DP : nombre de reads à la position (depth) et AD : profondeur de allèle reference et alternatif (ex: DP>=20 on peut avoir AD=10,10.
+16 - gatkSelectVariants (-T SelectVariants -selectType SNP -selectType MNP -restrictAllelesTo MULTIALLELIC) : generer un vcf ne contenant que les vrais SNP et les MNP (multi nucleotide polymorphisms) (https://software.broadinstitute.org/gatk/documentation/tooldocs/3.8-0/org_broadinstitute_gatk_tools_walkers_variantutils_SelectVariants.php)
+
 
 
 # Notes
@@ -157,8 +162,15 @@ Les softs utilisés pour un pipeline de detection de SNP sont nombreux et change
  
 # Bibliographie : 
 (1) Li H, Durbin R. Fast and accurate short read alignment with Burrows- Wheeler transform. Bioinformatics 2009;25(14):1754–60.
+
 (2) Li H, Handsaker B, Wysoker A, Fennell T, Ruan J, Homer N, et al. The Sequence Alignment/Map format and SAMtools. Bioinformatics 2009;25 (16):2078–9.
+
 (3) Ricke, Darrell O.Shcherbina, Anna Michaleas, Adam Fremont-Smith, Philip. 2018GrigoraSNPs: Optimized Analysis of SNPs for DNA Forensics,
+
 (4) Mielczarek, M.Szyda, J.. 2016. Review of alignment and SNP calling algorithms for next-generation sequencing data
+
 (5) https://www.biostars.org/p/788/
+
 (6) https://www.biostars.org/p/18784/
+
+(7) SNP et MNP. https://www.ncbi.nlm.nih.gov/books/NBK44488/
