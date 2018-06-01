@@ -98,6 +98,7 @@ recréer un index au fichier BAM ordonné
 ## Produire les detections de variants
 ### SAMtools v1.3 est utilisé. Ceci est fait par SAMtools mpileup. 
 L'input de SAMtool mpileup : bam
+
 L'output de SAMtools mpileup : un fichier BCF (binary call format) ou vcf.
 ### Conversion d'un BCF en VCF
 si un bcf est produit dans l'étape précédente, SAMtools calls (v1.3) est utilisé pour parser le BCF et faire la conversion en VCF.
