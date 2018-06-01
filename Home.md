@@ -149,10 +149,11 @@ NB : samtools rmdup : enlever les duplicats de la PCR sinon la couverture est fa
 8 - samtools flagstat : genere une fiche de stats sur l'alignement afin de vérifier sa qualité avant de continuer. surveiller le % de reads alignés : s'il est bas, sequençage de basse qualité pour les reads utilisés ou référence incomplete.
 
 **Pré-traitement au calling**
+NB : les commandes suivantes sont introduites par une version raccourci du nom du soft dans gatk pour des souci de présentation. ils devraient être introduits par "java -jar GenomeAnalysisTK.jar"
 
-9 - gatkRealignerTargetCreator : realignement (etape 1/2)
+9 - gatkRealignerTargetCreator : realignement (etape 1/2), determiner les intervales qui ont besoin de realignement
 
-10 - gatkIndelRealigner : realignement (etape 2/2)
+10 - gatkIndelRealigner : realignement (etape 2/2), lancer le realigneur sur ces intervales
 
 11 - gatkBaseRecalibrator : recalibrage qualité des bases (etape 1/2)
 
