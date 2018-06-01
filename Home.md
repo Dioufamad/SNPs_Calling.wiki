@@ -124,15 +124,18 @@ Dans les cas des pipeline 1 SAMtools comme celui GATK, un parseur peut être con
 * en tant que softs de calling, SAMtools (samtools mpileup) et GATK (UnifiedGenotyper) font ont les memes accomplissements (bam en entrée, vcf en sortie, realignement, recalibrage, singl comme multi-sample, calls=SNP+Indels,Linux). Cepednant, GATK supporte le multi-threading.
 
 # Pipeline retenu (basé sur BWA, SAMtools & GATK)
+
 **Analyse qualité des reads**
 1 - fastqc : analyse de la qualité des reads (avantage = je le connais mieux et donc je peux mieux comprendre l'état de mes reads). fait ici pour voir la qualité des reads avant trimming
 
 2 - cutadapt : nettoyage de reads (avantage = je le connais mieux que d'autres comme trimmomatic)
 
 3 - fastqc : analyse de la qualité des reads (avantage = je le connais mieux et donc je peux mieux comprendre l'état de mes reads). fait ici pour voir la qualité des reads après trimming
+
 **Alignement**
 
 4 - BWA MEM (-r str): bon compromis entre vitesse et sensibilité (% reads alignés) (output = SAM). ne pas oublier d'ajouter les readgroups
+
 **Post-traitement de l'alignement**
 
 5 - samtools view (-S -b) : genère un BAM depuis le SAM d'entrée (taille réduite)
@@ -144,6 +147,7 @@ Dans les cas des pipeline 1 SAMtools comme celui GATK, un parseur peut être con
 NB : samtools rmdup : enlever les duplicats de la PCR sinon la couverture est faussée or celle-ci est utilisée par les softs de calling et la conséquence serait des genotypes surestimés (est utilisé dans certains pipelines pour être sur de très tot enlever les duplicats cependant je les veux dans mes stats et aussi j'ai pt mark duplicates après pour le faire)
 
 8 - samtools flagstat : genere une fiche de stats sur l'alignement afin de vérifier sa qualité avant de continuer. surveiller le % de reads alignés : s'il est bas, sequençage de basse qualité pour les reads utilisés ou référence incomplete.
+
 **Pré-traitement au calling**
 
 9 - gatkRealignerTargetCreator : realignement (etape 1/2)
@@ -155,6 +159,7 @@ NB : samtools rmdup : enlever les duplicats de la PCR sinon la couverture est fa
 12 - gatkPrintReads : recalibrage qualité des bases (etape 2/2)
 
 13 - picardToolsMarkDuplicates (REMOVE_DUPLICATES=true) : marque et enlève les duplicats de paires de reads pour que dans la suite on puisse travailler avec des paires uniques. Avantage = cela rectifie la profondeur de couverture augmentée par les duplicats or celle-ci est utilisée pour l'estimation des genotypes. Expliquée d'une autre manière, les models statistiques utilisés par les callers se basent sur l'indépendance : si les duplicats proviennent d'artefacts de PCR alors cette notion d'indépendance s'écroule.
+
 **Calling**
 
 14 - gatkHaplotypeCaller (-T HaplotypeCaller): calling proprement dit. HC a de meilleures performances eentermes de nombre de detection de SNP et Indels que UnifiedGenotypeCaller. Sortie = un vcf non filtré contenant tous les variants trouvé sans restriction de type, de score de qualité sur sites ou de d'échantillons
