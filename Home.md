@@ -1,4 +1,5 @@
-# Introduction
+# I - Introduction
+
 **Demande :** un protocole de SNP calling pour 15 individus 
 
 **Definition :** Les SNPs sont des variations ponctuelles au niveau génomique menant à un variant allélique relativement important dans la population (comparé au trait de référence). La notion de fréquence est ici importante et requise pour qu'une variation soit considérée comme SNP.
@@ -29,26 +30,29 @@ Leurs avantages sont :
 Un point d'attention : technologie à haut débit => analyse sensible à des erreurs de la technologie
 Conséquence : utiliser les donées de 2nde génération NGS pour de bons résultats dépend aussi de faire une sélection d'outils bioinformatiques fiables et adaptés.
 
-## Comment avoir les données de séquençage : 
+**Comment avoir les données de séquençage :** 
 * Un échantillonnage représentatif de la population (pour ne pas surestimer ni sous estimer la fréquence d'un variant) est fait.
 * Extraction de l'ADN > Fragmentation de l'ADN > Creation de Librairie > Séquençage > fichiers .fastq
 
-## Montrer sur ces séquences obtenues une variation d'une base à un site par rapport à une séquence de référence.
-
+**Nous devons montrer sur ces reads que, lorsqu'ils sont alignés à une référence, ils continnent une variation d'une base à un site par rapport à cette référence.**
 
 # III - La detection des SNP : partie théorique
 elle inclut 2 tâches : 
 * alignement à un genome de reference
 * la detection proprement dite des SNP
-## L'alignement :
+
+## 1 - L'alignement :
 il s'agit de l'alignement des shorts reads obtenus au séquençage sur un génome dit référence. Il peut être un génome de référence comme il en existe actuellement pour beaucoup d'espèces ou un assemblage. L'objectif de l'alignement est de comparer un read donné à une séquence conue et d'nregistrer le resultat de cette comparaison.
-Pour la plupart des outils d'alignment, l'alignment commence par une 1ère étape d'indexation puis suit létape d'alignement proprement dit. 
-### L'indexation se fait pour la référence et/ou les reads à aligner. Les aligneurs les pls récents (ex : Bowtie2) indexent la référence car il est plus avantageux d'indexer une fois dans le cas de la réf que plusieurs fois , cas de reads.
+Pour la plupart des outils d'alignment, l'alignment commence par une 1ère étape d'indexation puis suit létape d'alignement proprement dit.
+ 
+### 1 - 1 L'indexation : 
+se fait pour la référence et/ou les reads à aligner. Les aligneurs les pls récents (ex : Bowtie2) indexent la référence car il est plus avantageux d'indexer une fois dans le cas de la réf que plusieurs fois , cas de reads.
 2 types d'algorythmes d'indexation:  
 * ceux basés sur le tri des suffixes/prefixes : avantage = memory-efficient et plus rapide ; inconvenient = moins précis (ex : BWA utilise l'algo BWT, SOAP3 utilise la 2 BWT)
 * ceux basés sur les tables de hashage : avantage = plus sensiblle; Inconvenient = plus lent (ex: BFAST utilise le spaced seed,SSAHA2 utilise le Q-gram filter and multiple seeds, Novoalign utilise le seed extensionSHMAQ, etc.) 
 NB : des exceptions. ex : Slider Software dédié aux sorties de séquenceur Illumina. il fait un merge-sorting des sous séquences de la ref et des reads.
-### l'alignement proprement dit
+
+### 1 - 2 l'alignement proprement dit : 
 2 algorithms, indépendamment de la méthode d'indexation choisie : 
 * algo Smith-Waterman
 * algo Needle-Wunsch
@@ -56,24 +60,25 @@ NB : des exceptions. ex : Slider Software dédié aux sorties de séquenceur Ill
 Selon le soft utilisé, l'alignment pourra avoir des gaps ou non. Autoriser les gaps est préférable si par la suite l'aignement est utilisé pour detecter des réarrangments génomiques.
 Un bon soft pour l'alignement devrai supporter le paired-end mode pour un alignement d'une plus longue séquence et améliorer la qualité d'alignement.
 
-### Etape de post-traitement après lalignement :
+## 2 - Etape de post-traitement après lalignement :
 3 étapes faisable avec SAMtools :  
 * conversion du format SAM au format BAM : avantage = reduction taille des fichiers, standardisation à un même format pour les variant callers. Cmd : samtools view
 * rapport de statistiques d'alignements (automatique avec certains aligners (MOSAIK, Bowti, SOAP2), mais pour BWA SAMtools flagstat)
 * Enlever les duplicats : les duplicats sont des paires de reads présentes plusieurs fois à travers les données au lieu d'une fois. Leur impact est qu'en ne les enlevant pas la profondeur de couverture est faussée. Cmd : samtools rmdup
 
-## La detection proprement dite des SNP
+### 3 - pré-traitement avant le SNP calling
+* réalignement local : des artefacts au cours de l'alignement peut mener à un mismatch à certaines positions et donc de faux-positifs en SNP calling. Des outils permettnt des realignement locaux (inclus dans GATK)
+* recalibrage du score de qualité de base: Le Phred score es la forme sous laquelle le sequencur exprime la qualité de la base. Pour que ce Phred score soit une estimation plus précise de ce qu'est la nouvelle probabilité de mismatching après le(s) realignement(s) locaux (fait dans GATK avec cmd recalibrate)
+
+* Solutions de SAMtools pour realignement et recalibrage : SAMtools assigne à chaque alignement un base alignement quality (BAQ) score. Il est bas pour une base en mismatch dû à un artefact
+
+## 4 - SNP Calling
+La detection proprement dite des SNP
 elle est faite par des SNP ou genotype callers. 2 types: 
-* ceux utilisant une approche heuristique
-* ceux utilisant une approche probabiliste
+* **ceux utilisant une approche heuristique : **variant calling basé sur de multiple source d'informations concernant la structure et la qualité des données. Moins utilisés du fait de leur demande en calcul. Ex : VarScan2. Un caller basé sur un algo heuristique determine le genotype en se basant sur des seuils pour la profondeur de couv (minimum 33), la qualité de la base (minimum 20) et la fréquence de l'allèle du variant (minimum 0.08); cela est  suivi par un test exact de Fisher sur le nombre de reads supportant chaque allèle en comparant avec la distribution attendue si l'on considère les erreurs de séqueçage seulement
+* **ceux utilisant une approche probabiliste :** basée sur des mesures statistiques reflétant l'incertitude des genotypes estimés.  Plus d'iformations telles les frequences allèliques peuvent être incluses dans l'analyse. le calling est ici basé sur un calcul de vraisemblance pavec le théorème de Bayes. Après l'étape de realignement et recalibration en prétraitement du calling, les vraisemblances de chaque genotype possible (homozygote de l'allèle de ref, homozygote d'un allèle alternatif ou heterozygote) sont calculées en se basant sur les scores de qualité et le decompte d'un allèle parmi les reads à ce site de SNP; en se basant sur le framework Bayesien, la vraismblance calculée est combinée à une probabilité antérieure au genotypage pour donner une probabilité postérieure au genotypage; le genotype ayant la pls haute probabilité postérieure au genotypage est choisi. Ex: SAMtools et GATK sont tous deux basés sur cette approche probabiliste utilsant le principe Bayesien. samtools mpileup les infos dans un BAM et calcule la vraisemblance des données pour chaque gentype possible; bcftools applique la probabilité postérieure au gentypage et fait le SNP calling
 
-IV - Le SNP calling 
-1 - pré-traitemet avant le SNP calling
-* des artefacts au cours de l'alignement peut mener à un mismatch à certaines positions et donc de faux-positifs en SNP calling. Des outils permettnt des realignement locaux (inclus dans GATK)
-* Le Phred score es la forme sous laquelle le sequencur exprime la qualité de la base. Pour que ce Phred score soit une estimation plus précise de ce qu'est la nouvelle probabilité de mismatching après le(s) realignement(s) locaux (fait dans GATK avec cmd recalibrate)
 
-Solutions : 
-* SAMtools assigne à chaque alignement un base alignement quality (BAQ) score. Il est bas pour une base en mismatch dû à un artefact
 # IV - La detection des SNP : partie pratique
 2 Pipelines sont rapportés par Ricke et al., 2018 : un de SAMools et un autre de GATK.
 ## 1 - Pipeline SAMtools 
