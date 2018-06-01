@@ -50,25 +50,26 @@ Pour la plupart des outils d'alignment, l'alignment commence par une 1ère étap
 ### 1 - 1 L'indexation : 
 se fait pour la référence et/ou les reads à aligner. Les aligneurs les pls récents (ex : Bowtie2) indexent la référence car il est plus avantageux d'indexer une fois dans le cas de la réf que plusieurs fois , cas de reads.
 2 types d'algorythmes d'indexation:  
-* ceux basés sur le tri des suffixes/prefixes : avantage = memory-efficient et plus rapide ; inconvenient = moins précis (ex : BWA utilise l'algo BWT, SOAP3 utilise la 2 BWT)
-* ceux basés sur les tables de hashage : avantage = plus sensiblle; Inconvenient = plus lent (ex: BFAST utilise le spaced seed,SSAHA2 utilise le Q-gram filter and multiple seeds, Novoalign utilise le seed extension) 
+* **ceux basés sur le tri des suffixes/prefixes** : avantage = memory-efficient et plus rapide ; inconvenient = moins précis (ex : BWA utilise l'algo BWT, SOAP3 utilise la 2 BWT)
+* **ceux basés sur les tables de hashage** : avantage = plus sensiblle; Inconvenient = plus lent (ex: BFAST utilise le spaced seed,SSAHA2 utilise le Q-gram filter and multiple seeds, Novoalign utilise le seed extension) 
 * NB : des exceptions. ex : Slider Software dédié aux sorties de séquenceur Illumina. il fait un merge-sorting des sous séquences de la ref et des reads.
 
-=> le choix portera sur un algo basé sur tri des sufixes/préfixes. BWA a 3 algo mais MEM est le récent et celui est le plus rattaché aux données de haute qualité. En plus, BWA MEM supporte les alignements splits en ayant à l'esprit l'idée d fournir aussi les fichiers bam à d'autres detcteurs de SV. NB : BWA MEM est rapporté comme le mieux adapté pour les reads entre 70 et 100 pb d'Illumina. Ceci est un avantage mais ne conaissant ni la taille ni l'origine de nos donées encore cela reste un atout si de telles données sont utilisées.
+=> le choix portera sur un algo basé sur tri des sufixes/préfixes. BWA a 3 algo mais MEM est le récent et supporte les alignements splits en ayant à l'esprit l'idée de fournir aussi les fichiers bam à d'autres softs pour a detection de SV. NB : BWA MEM est rapporté comme le mieux adapté pour les reads entre 70 et 100 pb d'Illumina. Ceci est un avantage mais ne conaissant ni la taille ni l'origine de nos données encore cela reste une projection pour si de telles données sont utilisées.
 
 ### 1 - 2 l'alignement proprement dit : 
 2 algorithms, indépendamment de la méthode d'indexation choisie : 
-* algo Smith-Waterman
-* algo Needle-Wunsch
+* **algo Smith-Waterman**
+* **algo Needle-Wunsch**
 
 Selon le soft utilisé, l'alignment pourra avoir des gaps ou non. Autoriser les gaps est préférable si par la suite l'aignement est utilisé pour detecter des réarrangments génomiques.
 Un bon soft pour l'alignement devrai supporter le paired-end mode pour un alignement d'une plus longue séquence et améliorer la qualité d'alignement.
 
 ## 2 - Etape de post-traitement après lalignement :
 3 étapes faisable avec SAMtools :  
-* conversion du format SAM au format BAM : avantage = reduction taille des fichiers, standardisation à un même format pour les variant callers. Cmd : samtools view
-* rapport de statistiques d'alignements (automatique avec certains aligners (MOSAIK, Bowti, SOAP2), mais pour BWA SAMtools flagstat)
+* **conversion du format SAM au format BAM **: avantage = reduction taille des fichiers, standardisation à un même format pour les variant callers. Cmd : samtools view
+* **rapport de statistiques d'alignements** (automatique avec certains aligners (MOSAIK, Bowti, SOAP2), mais pour BWA SAMtools flagstat)
 * Enlever les duplicats : les duplicats sont des paires de reads présentes plusieurs fois à travers les données au lieu d'une fois. Leur impact est qu'en ne les enlevant pas la profondeur de couverture est faussée. Cmd : samtools rmdup
+NB : les duplicats peuvent aussi être enlevés avec PicardtoolsMarkDuplicates plus tard dans le workflow
 
 ### 3 - pré-traitement avant le SNP calling
 * réalignement local : des artefacts au cours de l'alignement peut mener à un mismatch à certaines positions et donc de faux-positifs en SNP calling. Des outils permettnt des realignement locaux (inclus dans GATK)
@@ -82,10 +83,9 @@ elle est faite par des SNP ou genotype callers. 2 types:
 * **ceux utilisant une approche heuristique : **variant calling basé sur de multiple source d'informations concernant la structure et la qualité des données. Moins utilisés du fait de leur demande en calcul. Ex : VarScan2. Un caller basé sur un algo heuristique determine le genotype en se basant sur des seuils pour la profondeur de couv (minimum 33), la qualité de la base (minimum 20) et la fréquence de l'allèle du variant (minimum 0.08); cela est  suivi par un test exact de Fisher sur le nombre de reads supportant chaque allèle en comparant avec la distribution attendue si l'on considère les erreurs de séqueçage seulement
 * **ceux utilisant une approche probabiliste :** basée sur des mesures statistiques reflétant l'incertitude des genotypes estimés.  Plus d'iformations telles les frequences allèliques peuvent être incluses dans l'analyse. le calling est ici basé sur un calcul de vraisemblance pavec le théorème de Bayes. Après l'étape de realignement et recalibration en prétraitement du calling, les vraisemblances de chaque genotype possible (homozygote de l'allèle de ref, homozygote d'un allèle alternatif ou heterozygote) sont calculées en se basant sur les scores de qualité et le decompte d'un allèle parmi les reads à ce site de SNP; en se basant sur le framework Bayesien, la vraismblance calculée est combinée à une probabilité antérieure au genotypage pour donner une probabilité postérieure au genotypage; le genotype ayant la pls haute probabilité postérieure au genotypage est choisi. Ex: SAMtools et GATK sont tous deux basés sur cette approche probabiliste utilsant le principe Bayesien. samtools mpileup les infos dans un BAM et calcule la vraisemblance des données pour chaque gentype possible; bcftools applique la probabilité postérieure au gentypage et fait le SNP calling
 
-
 # IV - La detection des SNP : partie pratique
-2 Pipelines sont rapportés par Ricke et al., 2018 : un de SAMools et un autre de GATK.
-## 1 - Pipeline SAMtools 
+2 Pipelines sont rapportés par Ricke et al., 2018 : un de SAMtools et un autre de GATK.
+## Partie identique  
 ### BWA MEM v0.7.12 (1) 
 aligner chaque individu à la référence en alignan les reads de son séquençage à celle-ci
 ### SAMtools fixmate v1.3 (2)
@@ -94,28 +94,23 @@ convertir un fichier de sortie SAM en BAM
 ordonner les fichiers BAM suivant les coordonnées
 ### SAMtools Index v1.3 
 recréer un index au fichier BAM ordonné
+## 1 - Pipeline SAMtools
 ## Produire les detections de variants
 ### SAMtools v1.3 est utilisé. Ceci est fait par SAMtools mpileup. 
-L'input de SAMtool mpileup est un fichir de position créé et qui contient les chromosomes concernés et la position de chaque SNP.
-L'output de SAMtools mpileup : un fichier BCF (binary call format) qui contient les informations des variants sous format binaire.
-### Conversion du BCF en VCF
-SAMtools calls (v1.3) est utilisé pour parser le BCF et faire la conversion en VCF.
+L'input de SAMtool mpileup : bam
+L'output de SAMtools mpileup : un fichier BCF (binary call format) ou vcf.
+### Conversion d'un BCF en VCF
+si un bcf est produit dans l'étape précédente, SAMtools calls (v1.3) est utilisé pour parser le BCF et faire la conversion en VCF.
 ## 2 - Pipeline GATK
-### BWA MEM v0.7.12  (1)
-aligner chaque individu à la référence en alignan les reads de son séquençage à celle-ci
-### SAMtools fixmate v1.3 (2)
-convertir un fichier de sortie SAM en BAM
-### SAMtools sort v1.3 (2)
-créer un fichier ndx pour ls fichiers odonnées
-### Produire les detections de variants par GATK (6,7) Haplotype Caller (v3.5)
+### Produire les detections de variants par GATK Haplotype Caller (v3.5)
 ###  BCFtools est utilisé en 1ère étape : 
 output : un fichier VCF prduit à partir d'une liste de loci rsids
 En absence de rsid, les loci sont ajoutés manulmmenent
-### GATK HaplotypeCAller 
+### GATK HaplotypeCAller (2ème étape)
 il n'appelle de variants que pour les loci dans le VCF d'entrée
 
 ## Exploitation de réultats 
-Dans les cas des pipeline 1 SAMtools comme celui GATK, un parseur peut être construit pur renvoyer : 
+Dans les cas des pipeline 1 SAMtools comme celui GATK, un parseur peut être construit pour renvoyer : 
 * la profondeur d couverture total
 * les variatnts detectés (allèles)
 * le nombre de fois qu'un qu'un locus est présent sur un brin 
@@ -130,27 +125,42 @@ Dans les cas des pipeline 1 SAMtools comme celui GATK, un parseur peut être con
 # Pipeline retenu (basé sur BWA, SAMtools & GATK)
 **Analyse qualité des reads**
 1 - fastqc : analyse de la qualité des reads (avantage = je le connais mieux et donc je peux mieux comprendre l'état de mes reads). fait ici pour voir la qualité des reads avant trimming
+
 2 - cutadapt : nettoyage de reads (avantage = je le connais mieux que d'autres comme trimmomatic)
+
 3 - fastqc : analyse de la qualité des reads (avantage = je le connais mieux et donc je peux mieux comprendre l'état de mes reads). fait ici pour voir la qualité des reads après trimming
 **Alignement**
+
 4 - BWA MEM (-r str): bon compromis entre vitesse et sensibilité (% reads alignés) (output = SAM). ne pas oublier d'ajouter les readgroups
 **Post-traitement de l'alignement**
+
 5 - samtools view (-S -b) : genère un BAM depuis le SAM d'entrée (taille réduite)
+
 6 - samtools sort : ordonner le BAM (requis par les étapes suivantes)
+
 7 - samtools index : indexer le BAM (requis par les étapes suivantes)
+
 NB : samtools rmdup : enlever les duplicats de la PCR sinon la couverture est faussée or celle-ci est utilisée par les softs de calling et la conséquence serait des genotypes surestimés (est utilisé dans certains pipelines pour être sur de très tot enlever les duplicats cependant je les veux dans mes stats et aussi j'ai pt mark duplicates après pour le faire)
+
 8 - samtools flagstat : genere une fiche de stats sur l'alignement afin de vérifier sa qualité avant de continuer. surveiller le % de reads alignés : s'il est bas, sequençage de basse qualité pour les reads utilisés ou référence incomplete.
 **Pré-traitement au calling**
+
 9 - gatkRealignerTargetCreator : realignement (etape 1/2)
+
 10 - gatkIndelRealigner : realignement (etape 2/2)
+
 11 - gatkBaseRecalibrator : recalibrage qualité des bases (etape 1/2)
+
 12 - gatkPrintReads : recalibrage qualité des bases (etape 2/2)
+
 13 - picardToolsMarkDuplicates (REMOVE_DUPLICATES=true) : marque et enlève les duplicats de paires de reads pour que dans la suite on puisse travailler avec des paires uniques. Avantage = cela rectifie la profondeur de couverture augmentée par les duplicats or celle-ci est utilisée pour l'estimation des genotypes. Expliquée d'une autre manière, les models statistiques utilisés par les callers se basent sur l'indépendance : si les duplicats proviennent d'artefacts de PCR alors cette notion d'indépendance s'écroule.
 **Calling**
+
 14 - gatkHaplotypeCaller (-T HaplotypeCaller): calling proprement dit. HC a de meilleures performances eentermes de nombre de detection de SNP et Indels que UnifiedGenotypeCaller. Sortie = un vcf non filtré contenant tous les variants trouvé sans restriction de type, de score de qualité sur sites ou de d'échantillons
 **Restriction des résultats du calling**
+
 15 - gatkVariantFiltration (-T VariantFiltration couples (--filterName " " --filterExpression " ")) : ajoute à la colonne FILTER un "pass" si l'entrée respecte certains critères tel que le score de qualité des sites, la profondeur (nbre de reads) au site, etc . (https://software.broadinstitute.org/gatk/documentation/tooldocs/3.8-0/org_broadinstitute_gatk_tools_walkers_filters_VariantFiltration.php). DP : nombre de reads à la position (depth) et AD : profondeur de allèle reference et alternatif (ex: DP>=20 on peut avoir AD=10,10.
-16 - gatkSelectVariants (-T SelectVariants -selectType SNP -selectType MNP -restrictAllelesTo MULTIALLELIC) : generer un vcf ne contenant que les vrais SNP et les MNP (multi nucleotide polymorphisms) (https://software.broadinstitute.org/gatk/documentation/tooldocs/3.8-0/org_broadinstitute_gatk_tools_walkers_variantutils_SelectVariants.php)
+16 - gatkSelectVariants (-T SelectVariants -selectType SNP -selectType MNP) : generer un vcf ne contenant que les vrais SNP et les MNP (multi nucleotide polymorphisms) (https://software.broadinstitute.org/gatk/documentation/tooldocs/3.8-0/org_broadinstitute_gatk_tools_walkers_variantutils_SelectVariants.php)
 
 
 
