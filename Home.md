@@ -111,7 +111,7 @@ créer un fichier ndx pour ls fichiers odonnées
 ###  BCFtools est utilisé en 1ère étape : 
 output : un fichier VCF prduit à partir d'une liste de loci rsids
 En absence de rsid, les loci sont ajoutés manulmmenent
-### GATK HaplotypeCAler 
+### GATK HaplotypeCAller 
 il n'appelle de variants que pour les loci dans le VCF d'entrée
 
 ## Exploitation de réultats 
@@ -144,8 +144,9 @@ Dans les cas des pipeline 1 SAMtools comme celui GATK, un parseur peut être con
 10 - gatkIndelRealigner : realignement (etape 2/2)
 11 - gatkBaseRecalibrator : recalibrage qualité des bases (etape 1/2)
 12 - gatkPrintReads : recalibrage qualité des bases (etape 2/2)
+13 - picardToolsMarkDuplicates (REMOVE_DUPLICATES=true) : marque et enlève les duplicats de paires de reads pour que dans la suite on puisse travailler avec des paires uniques. Avantage = cela rectifie la profondeur de couverture augmentée par les duplicats or celle-ci est utilisée pour l'estimation des genotypes. Expliquée d'une autre manière, les models statistiques utilisés par les callers se basent sur l'indépendance : si les duplicats proviennent d'artefacts de PCR alors cette notion d'indépendance s'écroule.
 **Calling**
-13 - Unified Genotyper : calling proprement dit
+13 - gatkHaplotypeCAller : calling proprement dit  vs 13 - samtools mpileup
 
 
 # Notes
@@ -157,3 +158,7 @@ Les softs utilisés pour un pipeline de detection de SNP sont nombreux et change
 # Bibliographie : 
 (1) Li H, Durbin R. Fast and accurate short read alignment with Burrows- Wheeler transform. Bioinformatics 2009;25(14):1754–60.
 (2) Li H, Handsaker B, Wysoker A, Fennell T, Ruan J, Homer N, et al. The Sequence Alignment/Map format and SAMtools. Bioinformatics 2009;25 (16):2078–9.
+(3) Ricke, Darrell O.Shcherbina, Anna Michaleas, Adam Fremont-Smith, Philip. 2018GrigoraSNPs: Optimized Analysis of SNPs for DNA Forensics,
+(4) Mielczarek, M.Szyda, J.. 2016. Review of alignment and SNP calling algorithms for next-generation sequencing data
+(5) https://www.biostars.org/p/788/
+(6) https://www.biostars.org/p/18784/
