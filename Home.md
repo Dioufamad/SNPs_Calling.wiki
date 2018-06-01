@@ -36,7 +36,7 @@ Conséquence : utiliser les donées de 2nde génération NGS pour de bons résul
 ## Montrer sur ces séquences obtenues une variation d'une base à un site par rapport à une séquence de référence.
 
 
-# III - La detection des SNP : 
+# III - La detection des SNP : partie théorique
 elle inclut 2 tâches : 
 * alignement à un genome de reference
 * la detection proprement dite des SNP
@@ -54,7 +54,7 @@ NB : des exceptions. ex : Slider Software dédié aux sorties de séquenceur Ill
 * algo Needle-Wunsch
 
 Selon le soft utilisé, l'alignment pourra avoir des gaps ou non. Autoriser les gaps est préférable si par la suite l'aignement est utilisé pour detecter des réarrangments génomiques.
-Un meilleur soft pour l'alignement devrai supporter le paired-end mode pour un alignement d'une plus longue séquence et améliorer la qualité d'alignement.
+Un bon soft pour l'alignement devrai supporter le paired-end mode pour un alignement d'une plus longue séquence et améliorer la qualité d'alignement.
 
 ### Etape de post-traitement après lalignement :
 3 étapes faisable avec SAMtools :  
@@ -63,7 +63,7 @@ Un meilleur soft pour l'alignement devrai supporter le paired-end mode pour un a
 * Enlever les duplicats : les duplicats sont des paires de reads présentes plusieurs fois à travers les données au lieu d'une fois. Leur impact est qu'en ne les enlevant pas la profondeur de couverture est faussée. Cmd : samtools rmdup
 
 ## La detection proprement dite des SNP
-elle est faite par des SNP ou genotype callers.2 types: 
+elle est faite par des SNP ou genotype callers. 2 types: 
 * ceux utilisant une approche heuristique
 * ceux utilisant une approche probabiliste
 
@@ -74,16 +74,16 @@ IV - Le SNP calling
 
 Solutions : 
 * SAMtools assigne à chaque alignement un base alignement quality (BAQ) score. Il est bas pour une base en mismatch dû à un artefact
-
+# IV - La detection des SNP : partie pratique
 2 Pipelines sont rapportés par Ricke et al., 2018 : un de SAMools et un autre de GATK.
-# IV - Pipeline SAMtools 
-## BWA MEM v0.7.12 (1) 
+## 1 - Pipeline SAMtools 
+### BWA MEM v0.7.12 (1) 
 aligner chaque individu à la référence en alignan les reads de son séquençage à celle-ci
-## SAMtools fixmate v1.3 (2)
+### SAMtools fixmate v1.3 (2)
 convertir un fichier de sortie SAM en BAM
-## SAMtools sort v1.3
+### SAMtools sort v1.3
 ordonner les fichiers BAM suivant les coordonnées
-## SAMtools Index v1.3 
+### SAMtools Index v1.3 
 recréer un index au fichier BAM ordonné
 ## Produire les detections de variants
 ### SAMtools v1.3 est utilisé. Ceci est fait par SAMtools mpileup. 
@@ -91,31 +91,31 @@ L'input de SAMtool mpileup est un fichir de position créé et qui contient les 
 L'output de SAMtools mpileup : un fichier BCF (binary call format) qui contient les informations des variants sous format binaire.
 ### Conversion du BCF en VCF
 SAMtools calls (v1.3) est utilisé pour parser le BCF et faire la conversion en VCF.
-# V - Pipeline GATK
-## BWA MEM v0.7.12  (1)
+## 2 - Pipeline GATK
+### BWA MEM v0.7.12  (1)
 aligner chaque individu à la référence en alignan les reads de son séquençage à celle-ci
-## SAMtools fixmate v1.3 (2)
+### SAMtools fixmate v1.3 (2)
 convertir un fichier de sortie SAM en BAM
-## SAMtools sort v1.3 (2)
+### SAMtools sort v1.3 (2)
 créer un fichier ndx pour ls fichiers odonnées
-## Produire les detections de variants par GATK (6,7) Haplotype Caller (v3.5)
+### Produire les detections de variants par GATK (6,7) Haplotype Caller (v3.5)
 ###  BCFtools est utilisé en 1ère étape : 
 output : un fichier VCF prduit à partir d'une liste de loci rsids
 En absence de rsid, les loci sont ajoutés manulmmenent
 ### GATK HaplotypeCAler 
 il n'appelle de variants que pour les loci dans le VCF d'entrée
 
-# Exploitation de réultats 
+## Exploitation de réultats 
 Dans les cas des pipeline 1 SAMtools comme celui GATK, un parseur peut être construit pur renvoyer : 
 * la profondeur d couverture total
 * les variatnts detectés (allèles)
 * le nombre de fois qu'un qu'un locus est présent sur un brin 
 
-# Comparaison de pipelines
+## Comparaison de pipelines
 
 * Les runtimes des pipelines SAMtools et GATk sont comparées par Ricke et al., 2018 à un 3ème outil : SAMtools 7x plus rapide que GATK sous une puissance de calcul identique (3 threads) .
 * GATK a arrété son support pour les plateformes Ion Torrent.
-* Le pipeline SAMtools a de bonnes performances pour tous les SNP autosomaux. Cependant dans le cas où l'on aligne des reads de génomes humaines à leur référence, ~50% des SNP du chr Y sont alignés au chr X pour ce qui est de la région pseudoautosomale (PAR).
+* Le pipeline SAMtools a de bonnes performances pour tous les SNP autosomaux. Cependant dans le cas où l'on aligne des reads de génomes humains à leur référence, ~50% des SNP du chr Y sont alignés au chr X pour ce qui est de la région pseudoautosomale (PAR).
 
 
  # Bibliographie : 
