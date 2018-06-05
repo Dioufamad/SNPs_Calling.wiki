@@ -1,0 +1,4 @@
+- ecrire par paragraphe par paragraphe en sachant sur quoi finir.
+- écrire une histoire (on descend)
+- les termes sont précisés (ex : à l'échelle d'un individu, cellulaire, métabolique, protéique, génomique, de la base nucléotidique
+- 
