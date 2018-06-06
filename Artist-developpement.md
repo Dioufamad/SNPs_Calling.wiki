@@ -3,3 +3,4 @@
 - les termes sont précisés (ex : à l'échelle d'un individu, cellulaire, métabolique, protéique, génomique, de la base nucléotidique
 - 167 pages est suffisant pour une thèse => cel donne une idee de combien de pages ecrire chaque fois
 - these : liste des tableaux de 3 tableaux
+- mettre des numeros d'entrées dans les liste des tableaux et figures : ce sont les numéros des figures et tableaux dans le doc
