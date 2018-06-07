@@ -36,6 +36,25 @@ Conséquence : utiliser les donées de 2nde génération NGS pour de bons résul
 * Un échantillonnage représentatif de la population (pour ne pas surestimer ni sous estimer la fréquence d'un variant) est fait.
 * Extraction de l'ADN > Fragmentation de l'ADN > Creation de Librairie > Séquençage > fichiers .fastq
 
+# II - 1 - Préparer les données et les comprendre
+* L'échantillonnage va conditionner les données que l'on aura. Il faut s'assurer de bien prendre des individus représentatifs de la population et bien les marquer en conservant dans un fichier toutes les informations liées à leur existence, leur manifestation et leurs phénotypes.
+
+* Le séquençage est fait en externe souvent. Cependant il est important de connaitre les étapes du séquençage pour comprendre le fond des choses. Nous choisissons de sauter cela pour le moment. 
+
+* La profondeur et la couverture : 
+**La couverture : **
+Elle indique l'étendue du génome sur laquelle chacune des bases qui s'y trouve a été séquencée un certain nombre de fois. Elle est donnée en %, pourcentage de bases sur cette ce génome ciblé qui ont été séquencée.
+**La profondeur de couverture**, attendue avant de faire le séquençage ou obtenue après qu'un séquençage soit fait, est le nombre moyen de fois qu'une base a a été séquencée, étant donné : 
+- un certain nombre de reads (N)
+- une certaine longueur de chacun de ces reads (L)
+- et en ce plaçant dans le cas d'une distribution aléatoire d'un génome dont la longueur de son haploide est G. NB : G est la taille de la partie du génome qui est ciblée et non la taille de tout le génome connue à ce jour. 
+**Calculs : **
+Et alors soit P cette profondeur de couverture, P = (L.N)/G. on a ici 4 paramètres l'un peut être déduit si les 3 autres sont disponibles en utilisant cette equation.
+Avantage d'une profondeur plus grande : 
+Un séquençage de chaque base une seule fois dans une étude de diversité peut entrainer des faux positifs. En effet, une erreur de sequencage ne peut être dfférenciée d'une variation. Pour s'éloigner de cette ambiguité, plus on a de reads supportant une certaine à une position plus on est certain qu'il ne s'agit pas d'une erreur de sequençage. 
+**NB : Pourquoi faire du paired-ends dans ce contexte d'éviter les inconvenances du séquencage? : **
+la profondeur ne pourra lever toutes les ambiguités. Les gaps dans les assemblages dus aux séquences repetées de taille approchant ou même plus grande que celle des reads. Une paire de reads dans ce contexte permet de placer de manière non ambigue une séquence réppétée dont la taille n'excede pas la taille de l'insert (séquence dont les deux bouts ont été séquencés pour chacun 2 reads, chacun partant d'un bout).
+
 **Lorsque ces reads sont alignés à une référence, nous devons faire resortir les sites où ils contiennent une variation d'une base à un site par rapport à cette référence.**
 
 # III - La detection des SNP : partie théorique
@@ -192,3 +211,5 @@ Les softs utilisés pour un pipeline de detection de SNP sont nombreux et change
 (6) https://www.biostars.org/p/18784/
 
 (7) SNP et MNP. https://www.ncbi.nlm.nih.gov/books/NBK44488/
+
+(8) [1] D. Sims, I. Sudbery, N. E. Ilott, A. Heger, and C. P. Ponting, “Sequencing depth and coverage: Key considerations in genomic analyses,” Nat. Rev. Genet., vol. 15, no. 2, pp. 121–132, 2014.
