@@ -55,7 +55,70 @@ Un séquençage de chaque base une seule fois dans une étude de diversité peut
 **NB : Pourquoi faire du paired-ends dans ce contexte d'éviter les inconvenances du séquencage? : **
 la profondeur ne pourra lever toutes les ambiguités. Les gaps dans les assemblages dus aux séquences repetées de taille approchant ou même plus grande que celle des reads. Une paire de reads dans ce contexte permet de placer de manière non ambigue une séquence réppétée dont la taille n'excede pas la taille de l'insert (séquence dont les deux bouts ont été séquencés pour chacun 2 reads, chacun partant d'un bout).
 
-**Lorsque ces reads sont alignés à une référence, nous devons faire resortir les sites où ils contiennent une variation d'une base à un site par rapport à cette référence.**
+**Lorsque ces reads sont alignés à une référence, nous devons faire resortir les sites où ils contiennent une variation d'une base à un site par rapport à cette référence. Cela se fait via une comparaison de chaque site avec son équivalent en position au niveau de la séquence de référence. Cependant il faut qu'au mieux possible les contenus que l'on compare soient comparables en étant non teintées par des variables apportées par la technique. C'est là qu'intervient l'analyse qualité. **
+
+** Analyse qualité**
+
+**FASTQC**
+FastQC is to try and access the quality of reads (for example, to see where the quality scores start to significantly drop off and/or at what position that drop occurs).
+
+**CUTADAPT**
+cutadapt enlève les bases respectant certaine caractéristiques fournies à l'outil. Un cas de ce travail est le trimming (raccourcir en coupant sur les extremités). les options -a (--adapter=ADAPTER) et -g (--front=ADAPTER)  permettent par exemple de couper rspectivement en 3' et 5' des séquences d'adaptateurs et en même temps toutes les bases suivant vers la fin de cette extrémité. Avec $ et ^ (anchoring), il est possible de respectivement préciser si l'adaptateur est trimmé si et seulement si sa séquence finit ou débute celle du read. A ce point, des options plus puissantes existent et seront utilisées (voir ci dessous).
+
+Finding adapters:
+-O MINLENGTH, --overlap=MINLENGTH
+                        If the overlap between the read and the adapter is
+                        shorter than MINLENGTH, the read is not modified.
+                        Reduces the no. of bases trimmed due to random adapter
+                        matches. Default: 3
+-b ADAPTER, --anywhere=ADAPTER
+                        Sequence of an adapter that may be ligated to the 5'
+                        or 3' end (paired data: of the first read). Both types
+                        of matches as described under -a und -g are allowed.
+                        If the first base of the read is part of the match,
+                        the behavior is as with -g, otherwise as with -a. This
+                        option is mostly for rescuing failed library
+                        preparations - do not use if you know which end your
+                        adapter was ligated to!
+Filtering of processed reads:
+-m LENGTH, --minimum-length=LENGTH
+                        Discard trimmed reads that are shorter than LENGTH.
+                        Reads that are too short even before adapter removal
+                        are also discarded. In colorspace, an initial primer
+                        is not counted. Default: 0
+Additional read modifications:
+-q [5'CUTOFF,]3'CUTOFF, --quality-cutoff=[5'CUTOFF,]3'CUTOFF
+                        Trim low-quality bases from 5' and/or 3' ends of each
+                        read before adapter removal. Applied to both reads if
+                        data is paired. If one value is given, only the 3' end
+                        is trimmed. If two comma-separated cutoffs are given,
+                        the 5' end is trimmed with the first cutoff, the 3'
+                        end with the second.
+-u LENGTH, --cut=LENGTH
+                        Remove bases from each read (first read only if
+                        paired). If LENGTH is positive, remove bases from the
+                        beginning. If LENGTH is negative, remove bases from
+                        the end. Can be used twice if LENGTHs have different
+                        signs.
+Paired-end options:
+    The -A/-G/-B/-U options work like their -a/-b/-g/-u counterparts, but
+    are applied to the second read in each pair.
+
+    -A ADAPTER          3' adapter to be removed from second read in a pair.
+    -G ADAPTER          5' adapter to be removed from second read in a pair.
+    -B ADAPTER          5'/3 adapter to be removed from second read in a pair.
+    -U LENGTH           Remove LENGTH bases from second read in a pair (see
+                        --cut).
+
+Output:
+    -o FILE, --output=FILE
+                        Write trimmed reads to FILE. FASTQ or FASTA format is
+                        chosen depending on input. The summary report is sent
+                        to standard output. Use '{name}' in FILE to
+                        demultiplex reads into multiple files. Default: write
+                        to standard output
+    -p FILE, --paired-output=FILE
+                        Write second read in a pair to FILE.
 
 # III - La detection des SNP : partie théorique
 elle inclut 2 tâches : 
