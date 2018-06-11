@@ -95,6 +95,7 @@ Additional read modifications:
                         the 5' end is trimmed with the first cutoff, the 3'
                         end with the second.
 see (http://gensoft.pasteur.fr/docs/cutadapt/1.8.3/guide.html) for the quality trimming algorithm works
+For this to work correctly, the quality values must be encoded as ascii(phred quality + 33). If they are encoded as ascii(phred quality + 64), you need to add --quality-base=64 to the command line.
 -u LENGTH, --cut=LENGTH
                         Remove bases from each read (first read only if
                         paired). If LENGTH is positive, remove bases from the
