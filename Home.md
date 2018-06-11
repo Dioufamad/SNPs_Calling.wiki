@@ -62,6 +62,8 @@ la profondeur ne pourra lever toutes les ambiguités. Les gaps dans les assembla
 **FASTQC**
 FastQC is to try and access the quality of reads (for example, to see where the quality scores start to significantly drop off and/or at what position that drop occurs).
 
+l'option -o pour le fichier de sortie est nécessaire.
+
 **CUTADAPT**
 cutadapt enlève les bases respectant certaine caractéristiques fournies à l'outil. Un cas de ce travail est le trimming (raccourcir en coupant sur les extremités). les options -a (--adapter=ADAPTER) et -g (--front=ADAPTER)  permettent par exemple de couper rspectivement en 3' et 5' des séquences d'adaptateurs et en même temps toutes les bases suivant vers la fin de cette extrémité. Avec $ et ^ (anchoring), il est possible de respectivement préciser si l'adaptateur est trimmé si et seulement si sa séquence finit ou débute celle du read. A ce point, des options plus puissantes existent et seront utilisées (voir ci dessous). voir (http://gensoft.pasteur.fr/docs/cutadapt/1.8.3/guide.html) pour une figure sur les positions 5', 3' sur les reads et comment apparait l'ancrage.
 
