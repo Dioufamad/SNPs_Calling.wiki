@@ -34,11 +34,11 @@ Leurs avantages sont :
 NB : technologie à haut débit => analyse sensible à des erreurs de la technologie
 Conséquence : utiliser les donées de 2nde génération NGS pour de bons résultats dépend aussi de faire une sélection d'outils bioinformatiques fiables et adaptés.
 
-# II - 1 - Comment avoir les données de séquençage :  
+## II - 1 - Comment avoir les données de séquençage :  
 * Un échantillonnage représentatif de la population (pour ne pas surestimer ni sous estimer la fréquence d'un variant) est fait.
 * Extraction de l'ADN > Fragmentation de l'ADN > Creation de Librairie > Séquençage > fichiers .fastq
 
-# II - 2 - Préparer les données et les comprendre
+## II - 2 - Préparer les données et les comprendre
 * L'échantillonnage va conditionner les données que l'on aura. Il faut s'assurer de bien prendre des individus représentatifs de la population et bien les marquer en conservant dans un fichier toutes les informations liées à leur existence, leur manifestation et leurs phénotypes.
 
 * Le séquençage est fait en externe souvent. Cependant il est important de connaitre les étapes du séquençage pour comprendre le fond des choses. Nous choisissons de sauter cela pour le moment. 
@@ -61,7 +61,8 @@ la profondeur ne pourra lever toutes les ambiguités. Les gaps dans les assembla
 
 ==========================================================================
 **Nous allons parcourir un peu quelques travaux pour nous figurer le squelette de notre pipeline c'est à dire les grandes étapes qu'il faudra au moins**
-# III - La detection des SNP : partie pratique
+
+# III - Squelette du pipeline
 2 Pipelines sont rapportés par Ricke et al., 2018 : un de SAMtools et un autre de GATK.
 ## 0 - Partie identique  
 ### BWA MEM v0.7.12 (1) 
@@ -99,9 +100,10 @@ Dans les cas des deux pipelines proposés (celui avec SAMtools comme celui avec 
 ==========================================================================
 # Pipeline retenu (basé sur BWA, SAMtools & GATK)
 
-**## Analyse qualité des reads**
+## Analyse qualité des reads
 
 **1 - FASTQC : **
+
 FastQC is a tool to access the quality of reads (for example, to see where the quality scores start to significantly drop off and/or at what position that drop occurs). it does not access the quality of all reads though but only use a subsampling of the total. c'est globalement une analyse de la qualité des reads sur plusieurs tableaux. avantage = je le connais mieux et donc je peux mieux comprendre l'état de mes reads. fait ici pour voir la qualité des reads avant trimming. 
 
 `options :
