@@ -102,8 +102,7 @@ Dans les cas des deux pipelines proposés (celui avec SAMtools comme celui avec 
 
 ## Analyse qualité des reads
 
-**1 - FASTQC : **
-
+**1 - FASTQC :** 
 FastQC is a tool to access the quality of reads (for example, to see where the quality scores start to significantly drop off and/or at what position that drop occurs). it does not access the quality of all reads though but only use a subsampling of the total. c'est globalement une analyse de la qualité des reads sur plusieurs tableaux. avantage = je le connais mieux et donc je peux mieux comprendre l'état de mes reads. fait ici pour voir la qualité des reads avant trimming. 
 
 `options :
