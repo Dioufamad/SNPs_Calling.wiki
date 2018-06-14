@@ -15,7 +15,8 @@
 * Le génotype : est l'estimation des bases modifiées ou non modifiées pour un site en considérant tous les allèles possédés par l'individu à cette localisation.
 
 **Schéma de travail :** Nous voulons mettre sur pied un protocole de SNP Calling. Nous allons ici donner des outils pour les différentes étapes. Nous expliquerons, à chaque fois, pourquoi nous avons choisi cet outil. Nous choisissons surtout de nous focaliser sur ce qui est fait depuis les fichiers issus du séquençage à l'obtention de variants et genotypes 
-
+==========================================================================================================
+==========================================================================================================
 # II - Données traitées
 Ce sont : 
 * des reads issus du séquençage fait avec une technologie de 2nd génération. Ils sont le plus souvent dans des fichiers .fastq.
@@ -56,6 +57,49 @@ Un séquençage de chaque base une seule fois dans une étude de diversité peut
 la profondeur ne pourra lever toutes les ambiguités. Les gaps dans les assemblages dus aux séquences repetées de taille approchant ou même plus grande que celle des reads. Une paire de reads dans ce contexte permet de placer de manière non ambigue une séquence réppétée dont la taille n'excede pas la taille de l'insert (séquence dont les deux bouts ont été séquencés pour chacun 2 reads, chacun partant d'un bout).
 
 **Lorsque ces reads sont alignés à une référence, nous devons faire resortir les sites où ils contiennent une variation d'une base à un site par rapport à cette référence. Cela se fait via une comparaison de chaque site avec son équivalent en position au niveau de la séquence de référence. Cependant il faut qu'au mieux possible les contenus que l'on compare soient comparables en étant non teintées par des variables apportées par la technique. C'est là qu'intervient l'analyse qualité. **
+
+==========================================================================================================
+==========================================================================================================
+**Nous allons parcourir un peu quelques travaux pour nous figurer le squelette de notre pipeline c'est à dire les grandes étapes qu'il faudra au moins**
+# IV - La detection des SNP : partie pratique
+2 Pipelines sont rapportés par Ricke et al., 2018 : un de SAMtools et un autre de GATK.
+## 0 - Partie identique  
+### BWA MEM v0.7.12 (1) 
+aligner chaque individu à la référence en alignan les reads de son séquençage à celle-ci
+### SAMtools fixmate v1.3 (2)
+convertir un fichier de sortie SAM en BAM
+### SAMtools sort v1.3
+ordonner les fichiers BAM suivant les coordonnées
+### SAMtools Index v1.3 
+recréer un index au fichier BAM ordonné
+## 1 - Pipeline SAMtools
+## Produire les detections de variants
+### SAMtools v1.3 est utilisé. Ceci est fait par SAMtools mpileup. 
+- L'input de SAMtool mpileup : bam
+- L'output de SAMtools mpileup : un fichier BCF (binary call format) ou vcf.
+### Conversion d'un BCF en VCF
+si un bcf est produit dans l'étape précédente, SAMtools calls (v1.3) est utilisé pour parser le BCF et faire la conversion en VCF.
+## 2 - Pipeline GATK
+### Produire les detections de variants par GATK Haplotype Caller (v3.5)
+###  BCFtools est utilisé en 1ère étape : 
+output : un fichier VCF prduit à partir d'une liste de loci rsids
+En absence de rsid, les loci sont ajoutés manulmmenent
+### GATK HaplotypeCAller (2ème étape)
+il n'appelle de variants que pour les loci dans le VCF d'entrée
+* le nombre de fois qu'un locus est présent sur un brin 
+## 3 - Comparaison de pipelines
+
+* Les runtimes des pipelines SAMtools et GATk sont comparées par Ricke et al., 2018 à un 3ème outil : SAMtools 7x plus rapide que GATK sous une puissance de calcul identique (3 threads) .
+* GATK a arrété son support pour les plateformes Ion Torrent.
+* Le pipeline SAMtools a de bonnes performances pour tous les SNP autosomaux. Cependant dans le cas où l'on aligne des reads de génomes humains à leur référence, ~50% des SNP du chr Y sont alignés au chr X pour ce qui est de la région pseudoautosomale (PAR).
+* en tant que softs de calling, SAMtools (samtools mpileup) et GATK (UnifiedGenotyper) font ont les memes accomplissements (bam en entrée, vcf en sortie, realignement, recalibrage, singl comme multi-sample, calls=SNP+Indels,Linux). Cepednant, GATK supporte le multi-threading.
+## 4 - Exploitation de résultats 
+Dans les cas des deux pipelines proposés (celui avec SAMtools comme celui avec GATK), un parseur peut être construit pour renvoyer : 
+* la profondeur d couverture total
+* les variatnts detectés (allèles)
+=============================================================================================
+===============================================================================================
+# Pipeline retenu (basé sur BWA, SAMtools & GATK)
 
 ** Analyse qualité**
 
@@ -176,16 +220,17 @@ options :
 Cmd : samtools sort fichier_obtenu.bam version_ordonnée_du_fichier.bam
 * **indexer le bam ordonné :** dans la suite, des outils vont parcourir le bam pour y chercher des différences d'alignements à chaque position. cela peut être accélré en créant un index pour ce bam
 Cmd : samtools index version_ordonnée_du_fichier.bam
+* **Enlever les duplicats :** les duplicats sont des paires de reads présentes plusieurs fois à travers les données au lieu d'une fois. Leur impact est qu'en ne les enlevant pas la profondeur de couverture est faussée. Cmd : samtools rmdup
+**NB :** les duplicats peuvent aussi être enlevés avec PicardtoolsMarkDuplicates plus tard. cela nous permet de les avoir dans notre rapport de stats d'alignements et de les enlever à un moment plus proche de ce qu'il vont perturber (snp calling proprement dit et genotypage)
 * **rapport de statistiques d'alignements** (automatique avec certains aligners (MOSAIK, Bowtie, SOAP2), mais pour BWA faire un SAMtools flagstat). l'analyse porte sur un .bam (sortie de la conversion avec samtools view -b). ce rapport permet entre autres d surveiller le % de reads alignés (s'il est bas, la référence est soit incomplète ou alors qu'il y'a une grande distance génomique entre les reads alignés et la référence c'est à dire qu'on est entre de comparer 2 inds relativement distants)
 Cmd : samtools flagstat version_ordonnée_du_fichier.bam > stats_report.samtoolsFlagstat
-* **Enlever les duplicats :** les duplicats sont des paires de reads présentes plusieurs fois à travers les données au lieu d'une fois. Leur impact est qu'en ne les enlevant pas la profondeur de couverture est faussée. Cmd : samtools rmdup
-**NB :** les duplicats peuvent aussi être enlevés avec PicardtoolsMarkDuplicates plus tard dans le workflow
+
 
 ### 3 - pré-traitement avant le SNP calling
 * réalignement local : des artefacts au cours de l'alignement peut mener à un mismatch à certaines positions et donc de faux-positifs en SNP calling. Des outils permettnt des realignement locaux (inclus dans GATK)
 * recalibrage du score de qualité de base: Le Phred score es la forme sous laquelle le sequencur exprime la qualité de la base. Pour que ce Phred score soit une estimation plus précise de ce qu'est la nouvelle probabilité de mismatching après le(s) realignement(s) locaux (fait dans GATK avec cmd recalibrate)
 
-* Solutions de SAMtools pour realignement et recalibrage : SAMtools assigne à chaque alignement un base alignement quality (BAQ) score. Il est bas pour une base en mismatch dû à un artefact
+* Solutions de SAMtools pour realignement et recalibrage : SAMtools assigne à chaque alignement un base alignement quality (BAQ) score. Il est bas pour une base en mismatch dû à un artefact et sera plus grand en realignant localement
 
 ## 4 - SNP Calling
 La detection proprement dite des SNP 
@@ -193,47 +238,9 @@ elle est faite par des SNP ou genotype callers. 2 types:
 * **ceux utilisant une approche heuristique :** variant calling basé sur de multiple source d'informations concernant la structure et la qualité des données. Moins utilisés du fait de leur demande en calcul. Ex : VarScan2. Un caller basé sur un algo heuristique determine le genotype en se basant sur des seuils pour la profondeur de couv (minimum 33), la qualité de la base (minimum 20) et la fréquence de l'allèle du variant (minimum 0.08); cela est  suivi par un test exact de Fisher sur le nombre de reads supportant chaque allèle en comparant avec la distribution attendue si l'on considère les erreurs de séqueçage seulement
 * **ceux utilisant une approche probabiliste :** basée sur des mesures statistiques reflétant l'incertitude des genotypes estimés.  Plus d'iformations telles les frequences allèliques peuvent être incluses dans l'analyse. le calling est ici basé sur un calcul de vraisemblance pavec le théorème de Bayes. Après l'étape de realignement et recalibration en prétraitement du calling, les vraisemblances de chaque genotype possible (homozygote de l'allèle de ref, homozygote d'un allèle alternatif ou heterozygote) sont calculées en se basant sur les scores de qualité et le decompte d'un allèle parmi les reads à ce site de SNP; en se basant sur le framework Bayesien, la vraismblance calculée est combinée à une probabilité antérieure au genotypage pour donner une probabilité postérieure au genotypage; le genotype ayant la pls haute probabilité postérieure au genotypage est choisi. Ex: SAMtools et GATK sont tous deux basés sur cette approche probabiliste utilsant le principe Bayesien. samtools mpileup les infos dans un BAM et calcule la vraisemblance des données pour chaque gentype possible; bcftools applique la probabilité postérieure au gentypage et fait le SNP calling
 
-# IV - La detection des SNP : partie pratique
-2 Pipelines sont rapportés par Ricke et al., 2018 : un de SAMtools et un autre de GATK.
-## Partie identique  
-### BWA MEM v0.7.12 (1) 
-aligner chaque individu à la référence en alignan les reads de son séquençage à celle-ci
-### SAMtools fixmate v1.3 (2)
-convertir un fichier de sortie SAM en BAM
-### SAMtools sort v1.3
-ordonner les fichiers BAM suivant les coordonnées
-### SAMtools Index v1.3 
-recréer un index au fichier BAM ordonné
-## 1 - Pipeline SAMtools
-## Produire les detections de variants
-### SAMtools v1.3 est utilisé. Ceci est fait par SAMtools mpileup. 
-L'input de SAMtool mpileup : bam
 
-L'output de SAMtools mpileup : un fichier BCF (binary call format) ou vcf.
-### Conversion d'un BCF en VCF
-si un bcf est produit dans l'étape précédente, SAMtools calls (v1.3) est utilisé pour parser le BCF et faire la conversion en VCF.
-## 2 - Pipeline GATK
-### Produire les detections de variants par GATK Haplotype Caller (v3.5)
-###  BCFtools est utilisé en 1ère étape : 
-output : un fichier VCF prduit à partir d'une liste de loci rsids
-En absence de rsid, les loci sont ajoutés manulmmenent
-### GATK HaplotypeCAller (2ème étape)
-il n'appelle de variants que pour les loci dans le VCF d'entrée
 
-## Exploitation de réultats 
-Dans les cas des deux pipelines proposés (celui avec SAMtools comme celui avec GATK), un parseur peut être construit pour renvoyer : 
-* la profondeur d couverture total
-* les variatnts detectés (allèles)
-* le nombre de fois qu'un locus est présent sur un brin 
 
-## Comparaison de pipelines
-
-* Les runtimes des pipelines SAMtools et GATk sont comparées par Ricke et al., 2018 à un 3ème outil : SAMtools 7x plus rapide que GATK sous une puissance de calcul identique (3 threads) .
-* GATK a arrété son support pour les plateformes Ion Torrent.
-* Le pipeline SAMtools a de bonnes performances pour tous les SNP autosomaux. Cependant dans le cas où l'on aligne des reads de génomes humains à leur référence, ~50% des SNP du chr Y sont alignés au chr X pour ce qui est de la région pseudoautosomale (PAR).
-* en tant que softs de calling, SAMtools (samtools mpileup) et GATK (UnifiedGenotyper) font ont les memes accomplissements (bam en entrée, vcf en sortie, realignement, recalibrage, singl comme multi-sample, calls=SNP+Indels,Linux). Cepednant, GATK supporte le multi-threading.
-
-# Pipeline retenu (basé sur BWA, SAMtools & GATK)
 
 **Analyse qualité des reads**
 1 - fastqc : analyse de la qualité des reads (avantage = je le connais mieux et donc je peux mieux comprendre l'état de mes reads). fait ici pour voir la qualité des reads avant trimming
