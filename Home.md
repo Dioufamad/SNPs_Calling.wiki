@@ -29,7 +29,7 @@ Leurs avantages sont :
 * cout moindre a pour conséquence, reséquençage d'espèces connues ou d'échantillon représentation
 * permet de detecter des variaions genomiqes : SNP, Indels et SV. combiné aux autres analyses omiques dans lesquelles les NGS sont utilisables (ex: metabolomique, transcriptomique etc), on a une image presque complète des états du génome 
 
-Un point d'attention : technologie à haut débit => analyse sensible à des erreurs de la technologie
+NB : technologie à haut débit => analyse sensible à des erreurs de la technologie
 Conséquence : utiliser les donées de 2nde génération NGS pour de bons résultats dépend aussi de faire une sélection d'outils bioinformatiques fiables et adaptés.
 
 **Comment avoir les données de séquençage :** 
@@ -140,20 +140,44 @@ se fait pour la référence et/ou les reads à aligner. Les aligneurs les pls r�
 * **ceux basés sur les tables de hashage** : avantage = plus sensiblle; Inconvenient = plus lent (ex: BFAST utilise le spaced seed,SSAHA2 utilise le Q-gram filter and multiple seeds, Novoalign utilise le seed extension) 
 * NB : des exceptions. ex : Slider Software dédié aux sorties de séquenceur Illumina. il fait un merge-sorting des sous séquences de la ref et des reads.
 
-=> le choix portera sur un algo basé sur tri des sufixes/préfixes. BWA a 3 algo mais MEM est le récent et supporte les alignements splits en ayant à l'esprit l'idée de fournir aussi les fichiers bam à d'autres softs pour a detection de SV. NB : BWA MEM est rapporté comme le mieux adapté pour les reads entre 70 et 100 pb d'Illumina. Ceci est un avantage mais ne conaissant ni la taille ni l'origine de nos données encore cela reste une projection pour si de telles données sont utilisées.
-
 ### 1 - 2 l'alignement proprement dit : 
 2 algorithms, indépendamment de la méthode d'indexation choisie : 
 * **algo Smith-Waterman**
 * **algo Needle-Wunsch**
 
-Selon le soft utilisé, l'alignment pourra avoir des gaps ou non. Autoriser les gaps est préférable si par la suite l'alignement est utilisé pour detecter des réarrangments génomiques.
-Un bon soft pour l'alignement devrait supporter le paired-end mode pour un alignement d'une plus longue séquence et améliorer la qualité d'alignement.
+- Selon le soft utilisé, l'alignment pourra avoir des gaps ou non. Autoriser les gaps est préférable si par la suite l'alignement est utilisé pour detecter des réarrangments génomiques.
+- Un bon soft pour l'alignement devrait supporter le paired-end mode pour un alignement d'une plus longue séquence et améliorer la qualité d'alignement.
+
+=> le choix portera sur un algo basé sur tri des sufixes/préfixes pour privilégier memory efficient (x: BWA) avant sensibilité (Novoalign). BWA a 3 algo mais MEM est le plus récent et supporte les alignements splits en ayant à l'esprit l'idée de fournir aussi les fichiers bam à d'autres softs pour a detection de SV. NB : BWA MEM est rapporté comme le mieux adapté pour les reads entre 70 et 100 pb d'Illumina. Ceci est un avantage mais ne conaissant ni la taille ni l'origine de nos données encore cela reste une projection pour si de telles données sont utilisées.
+- NB: il srait intéressant de voir ce que donne une comparaison de Bowtie (-D 20 -R 3 -N 1 -L 20) et bwa mem (apparemment 91% vs 85%)
+
+=> on a choisit BWA MEM: etape 1/2 : faire un bwa index reference.fasta pour créer un index 
+
+=> etape 2/2 : les options de BWA MEM que l'on devrait utiliser : 
+ - -t 2 : fixer le nombre de threads utilisé pour la tache, ici 2 mais par défaut 1
+ - -T 30 : score minimal qu'un alignement doit avoir pour aller dans l'output, ici 30 mis par défaut 30 aussi.
+ - -M : considérer tout alignement aditionnel à part l'alignement primaire comme un alignement secondaire . the thing about the -M option is that when you want the supplementary segments of a plit to be considered dont use the option (an interesting case would be a sv detection study). Picardtools mak duplicates used to have a problem with supplementary alignements so we use the option to make them all secondary (manually it's setting the secondary flag 0x100 for all the alignments that have the supplementary flag 0x800)
+ - fournir la reference (un .fa le plus souvent). en tant que tel, bwa mem n'a pas besoin de la référence mais plutot des 5 fichirs d'index produits juste à coté de la référence par bwa index.
+ - fournir le fichier contenant les reads 1 du paired-end
+ - forunir le fichier contenant les reads 2 du paired-end
+ - -R : -R '@RG\tID:AX227\tSM:AX227\tPL:Illumina' permet de tagger (marquer) nos readgroups d'un ID (le plus souvent le nom de l'individu), d'un SM (le nom de l'échantillon) et d'un PL (nom de la platforme de séquençage ayant été utilisé pour séquencer l'échantillon et avoir ces reads). 
+ - avec > fichier de sortie.sam : donner le fichier de sortie qui sera un sam
 
 ## 2 - Etape de post-traitement après lalignement :
-3 étapes faisable avec SAMtools :  
-* **conversion du format SAM au format BAM :** avantage = reduction taille des fichiers, standardisation à un même format pour les variant callers. Cmd : samtools view
-* **rapport de statistiques d'alignements** (automatique avec certains aligners (MOSAIK, Bowti, SOAP2), mais pour BWA SAMtools flagstat)
+3 étapes faisables avec SAMtools :  
+* **conversion du format SAM au format BAM :** avantage = reduction taille des fichiers, standardisation à un même format pour les variant callers. Cmd : samtools view 
+options : 
+ - -b: Convertir en fichier bam
+ - -S: Le fichier d'entrée est un fichier sam
+ - -h: Inclure le header (-H pour inclure tout sauf le header)
+ - le fichier de sortie est défini avant le fichier d'entrée.
+ - -o fichier_de_sortie.bam fichier_dentree.sam
+* **Ordonner le bam obtenu :** ordonner les fichiers BAM suivant les coordonnées pour accélerer les étapes à suivre
+Cmd : samtools sort fichier_obtenu.bam version_ordonnée_du_fichier.bam
+* **indexer le bam ordonné :** dans la suite, des outils vont parcourir le bam pour y chercher des différences d'alignements à chaque position. cela peut être accélré en créant un index pour ce bam
+Cmd : samtools index version_ordonnée_du_fichier.bam
+* **rapport de statistiques d'alignements** (automatique avec certains aligners (MOSAIK, Bowtie, SOAP2), mais pour BWA faire un SAMtools flagstat). l'analyse porte sur un .bam (sortie de la conversion avec samtools view -b). ce rapport permet entre autres d surveiller le % de reads alignés (s'il est bas, la référence est soit incomplète ou alors qu'il y'a une grande distance génomique entre les reads alignés et la référence c'est à dire qu'on est entre de comparer 2 inds relativement distants)
+Cmd : samtools flagstat version_ordonnée_du_fichier.bam > stats_report.samtoolsFlagstat
 * **Enlever les duplicats :** les duplicats sont des paires de reads présentes plusieurs fois à travers les données au lieu d'une fois. Leur impact est qu'en ne les enlevant pas la profondeur de couverture est faussée. Cmd : samtools rmdup
 **NB :** les duplicats peuvent aussi être enlevés avec PicardtoolsMarkDuplicates plus tard dans le workflow
 
@@ -197,10 +221,10 @@ En absence de rsid, les loci sont ajoutés manulmmenent
 il n'appelle de variants que pour les loci dans le VCF d'entrée
 
 ## Exploitation de réultats 
-Dans les cas des pipeline 1 SAMtools comme celui GATK, un parseur peut être construit pour renvoyer : 
+Dans les cas des deux pipelines proposés (celui avec SAMtools comme celui avec GATK), un parseur peut être construit pour renvoyer : 
 * la profondeur d couverture total
 * les variatnts detectés (allèles)
-* le nombre de fois qu'un qu'un locus est présent sur un brin 
+* le nombre de fois qu'un locus est présent sur un brin 
 
 ## Comparaison de pipelines
 
@@ -232,7 +256,7 @@ Dans les cas des pipeline 1 SAMtools comme celui GATK, un parseur peut être con
 
 NB : samtools rmdup : enlever les duplicats de la PCR sinon la couverture est faussée or celle-ci est utilisée par les softs de calling et la conséquence serait des genotypes surestimés (est utilisé dans certains pipelines pour être sur de très tot enlever les duplicats cependant je les veux dans mes stats et aussi j'ai pt mark duplicates après pour le faire)
 
-8 - samtools flagstat : genere une fiche de stats sur l'alignement afin de vérifier sa qualité avant de continuer. surveiller le % de reads alignés : s'il est bas, sequençage de basse qualité pour les reads utilisés ou référence incomplete.
+8 - samtools flagstat : genere une fiche de stats sur l'alignement afin de vérifier sa qualité avant de continuer. surveiller le % de reads alignés : s'il est bas, sequençage de basse qualité pour les reads utilisés ou référence incomplete ou reférence et reads non concordants (essayer d'aligner des reads d'un ind A sur un génome référence d'un ind B très éloigné) 
 
 **Pré-traitement au calling**
 NB : les commandes suivantes sont introduites par une version raccourci du nom du soft dans gatk pour des souci de présentation. ils devraient être introduits par "java -jar GenomeAnalysisTK.jar"
