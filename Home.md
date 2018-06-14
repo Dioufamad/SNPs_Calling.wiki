@@ -100,6 +100,13 @@ Dans les cas des deux pipelines proposés (celui avec SAMtools comme celui avec 
 ==========================================================================
 # Pipeline retenu (basé sur BWA, SAMtools & GATK)
 
+il inclut 5 parties jusqu'ici : 
+* analyse qualité des reads
+* alignement des reads à un genome de reference
+* post-traitemnt de l'alignement
+* pré-traitement au calling
+* calling ou la detection proprement dite des SNP
+
 ## Analyse qualité des reads
 
 **1 - FASTQC :** 
@@ -109,11 +116,14 @@ FastQC is a tool to access the quality of reads (for example, to see where the q
 -o pour le fichier de sortie est nécessaire
 `
 
-**2 - CUTADAPT**
+**2 - CUTADAPT :** 
 - pour le nettoyage de reads (avantage = je le connais mieux que d'autres comme trimmomatic)
 cutadapt enlève les bases respectant certaine caractéristiques fournies à l'outil. Un cas de ce travail est le trimming (raccourcir en coupant sur les extremités). les options -a (--adapter=ADAPTER) et -g (--front=ADAPTER)  permettent par exemple de couper rspectivement en 3' et 5' des séquences d'adaptateurs et en même temps toutes les bases suivant vers la fin de cette extrémité. Avec $ et ^ (anchoring), il est possible de respectivement préciser si l'adaptateur est trimmé si et seulement si sa séquence finit ou débute celle du read. A ce point, des options plus puissantes existent et seront utilisées (voir ci dessous). voir (http://gensoft.pasteur.fr/docs/cutadapt/1.8.3/guide.html) pour une figure sur les positions 5', 3' sur les reads et comment apparait l'ancrage.
+
 Cmd : cutadapt
+
 options : 
+
 Finding adapters:
 -O MINLENGTH, --overlap=MINLENGTH
                         If the overlap between the read and the adapter is
@@ -170,25 +180,24 @@ Output:
                         to standard output
     -p FILE, --paired-output=FILE
                         Write second read in a pair to FILE.
-**Alignement**
 
-elle inclut 2 tâches : 
-* alignement à un genome de reference
-* la detection proprement dite des SNP
+**3 - FASTQC :**
+fait ici pour voir la qualité des reads après trimming
 
-## 1 - L'alignement :
+## Alignement
+
 il s'agit de l'alignement des shorts reads obtenus au séquençage sur un génome dit référence. Il peut être un génome de référence comme il en existe actuellement pour beaucoup d'espèces ou un assemblage. L'objectif de l'alignement est de comparer un read donné à une séquence connue et d'enregistrer le resultat de cette comparaison.
 Pour la plupart des outils d'alignment, l'alignment commence par une 1ère étape d'indexation puis suit létape d'alignement proprement dit.
  
-### 1 - 1 L'indexation : 
+### Etape 1/2 : l'indexation
 se fait pour la référence et/ou les reads à aligner. Les aligneurs les pls récents (ex : Bowtie2) indexent la référence car il est plus avantageux d'indexer une fois dans le cas de la réf que plusieurs fois , cas de reads.
 2 types d'algorythmes d'indexation:  
 * **ceux basés sur le tri des suffixes/prefixes** : avantage = memory-efficient et plus rapide ; inconvenient = moins précis (ex : BWA utilise l'algo BWT, SOAP3 utilise la 2 BWT)
 * **ceux basés sur les tables de hashage** : avantage = plus sensiblle; Inconvenient = plus lent (ex: BFAST utilise le spaced seed,SSAHA2 utilise le Q-gram filter and multiple seeds, Novoalign utilise le seed extension) 
 * NB : des exceptions. ex : Slider Software dédié aux sorties de séquenceur Illumina. il fait un merge-sorting des sous séquences de la ref et des reads.
 
-### 1 - 2 l'alignement proprement dit : 
-2 algorithms, indépendamment de la méthode d'indexation choisie : 
+### Etape 2/2 : l'alignement proprement dit : 
+2 algorithmes, indépendamment de la méthode d'indexation choisie : 
 * **algo Smith-Waterman**
 * **algo Needle-Wunsch**
 
@@ -198,7 +207,11 @@ se fait pour la référence et/ou les reads à aligner. Les aligneurs les pls r�
 => le choix portera sur un algo basé sur tri des sufixes/préfixes pour privilégier memory efficient (x: BWA) avant sensibilité (Novoalign). BWA a 3 algo mais MEM est le plus récent et supporte les alignements splits en ayant à l'esprit l'idée de fournir aussi les fichiers bam à d'autres softs pour a detection de SV. NB : BWA MEM est rapporté comme le mieux adapté pour les reads entre 70 et 100 pb d'Illumina. Ceci est un avantage mais ne conaissant ni la taille ni l'origine de nos données encore cela reste une projection pour si de telles données sont utilisées.
 - NB: il srait intéressant de voir ce que donne une comparaison de Bowtie (-D 20 -R 3 -N 1 -L 20) et bwa mem (apparemment 91% vs 85%)
 
-=> on a choisit BWA MEM: etape 1/2 : faire un bwa index reference.fasta pour créer un index 
+=> on a choisit BWA MEM: 
+
+**4 - BWA MEM :** bon compromis entre vitesse et sensibilité (% reads alignés) (output = SAM). ne pas oublier d'ajouter les readgroups (-R str): 
+
+=> etape 1/2 : faire un bwa index reference.fasta pour créer un index 
 
 => etape 2/2 : les options de BWA MEM que l'on devrait utiliser : 
  - -t 2 : fixer le nombre de threads utilisé pour la tache, ici 2 mais par défaut 1
@@ -210,40 +223,67 @@ se fait pour la référence et/ou les reads à aligner. Les aligneurs les pls r�
  - -R : -R '@RG\tID:AX227\tSM:AX227\tPL:Illumina' permet de tagger (marquer) nos readgroups d'un ID (le plus souvent le nom de l'individu), d'un SM (le nom de l'échantillon) et d'un PL (nom de la platforme de séquençage ayant été utilisé pour séquencer l'échantillon et avoir ces reads). 
  - avec > fichier de sortie.sam : donner le fichier de sortie qui sera un sam
 
-## 2 - Etape de post-traitement après lalignement :
-3 étapes faisables avec SAMtools :  
-* **conversion du format SAM au format BAM :** avantage = reduction taille des fichiers, standardisation à un même format pour les variant callers. Cmd : samtools view 
+## Post-traitement après l'alignement 
+4 étapes faisables avec SAMtools :  
+* **5 - Conversion du format SAM au format BAM :** genère un BAM (binary alignment map avec une taille réduite) depuis le SAM d'entrée. avantage = reduction taille des fichiers, standardisation à un même format pour les variant callers. 
+
+Cmd : samtools view 
+
 options : 
  - -b: Convertir en fichier bam
  - -S: Le fichier d'entrée est un fichier sam
  - -h: Inclure le header (-H pour inclure tout sauf le header)
  - le fichier de sortie est défini avant le fichier d'entrée.
  - -o fichier_de_sortie.bam fichier_dentree.sam
-* **Ordonner le bam obtenu :** ordonner les fichiers BAM suivant les coordonnées pour accélerer les étapes à suivre
+* **6 - Ordonner le bam obtenu :** ordonner les fichiers BAM suivant les coordonnées pour accélerer les étapes à suivre
 Cmd : samtools sort fichier_obtenu.bam version_ordonnée_du_fichier.bam
-* **indexer le bam ordonné :** dans la suite, des outils vont parcourir le bam pour y chercher des différences d'alignements à chaque position. cela peut être accélré en créant un index pour ce bam
+* **7 - indexer le bam ordonné :** dans la suite, des outils vont parcourir le bam pour y chercher des différences d'alignements à chaque position. cela peut être accélré en créant un index pour ce bam
 Cmd : samtools index version_ordonnée_du_fichier.bam
-* **Enlever les duplicats :** les duplicats sont des paires de reads présentes plusieurs fois à travers les données au lieu d'une fois. Leur impact est qu'en ne les enlevant pas la profondeur de couverture est faussée. Cmd : samtools rmdup
+* **Facultatif : Enlever les duplicats :** les duplicats sont des paires de reads présentes plusieurs fois à travers les données au lieu d'une fois. Leur impact est qu'en ne les enlevant pas la profondeur de couverture est faussée. enlever les duplicats de la PCR sinon la couverture est faussée or celle-ci est utilisée par les softs de calling et la conséquence serait des genotypes surestimés (est utilisé dans certains pipelines pour être sur de très tot enlever les duplicats cependant je les veux dans mes stats et aussi j'ai pt mark duplicates après pour le faire)
+Cmd : samtools rmdup
 **NB :** les duplicats peuvent aussi être enlevés avec PicardtoolsMarkDuplicates plus tard. cela nous permet de les avoir dans notre rapport de stats d'alignements et de les enlever à un moment plus proche de ce qu'il vont perturber (snp calling proprement dit et genotypage)
-* **rapport de statistiques d'alignements** (automatique avec certains aligners (MOSAIK, Bowtie, SOAP2), mais pour BWA faire un SAMtools flagstat). l'analyse porte sur un .bam (sortie de la conversion avec samtools view -b). ce rapport permet entre autres d surveiller le % de reads alignés (s'il est bas, la référence est soit incomplète ou alors qu'il y'a une grande distance génomique entre les reads alignés et la référence c'est à dire qu'on est entre de comparer 2 inds relativement distants)
+* **8 - Rapport de statistiques d'alignements** (automatique avec certains aligners (MOSAIK, Bowtie, SOAP2), mais pour BWA faire un SAMtools flagstat). l'analyse porte sur un .bam (sortie de la conversion avec samtools view -b). ce rapport permet entre autres d surveiller le % de reads alignés (s'il est bas, la référence est soit incomplète ou alors qu'il y'a une grande distance génomique entre les reads alignés et la référence c'est à dire qu'on est entre de comparer 2 inds relativement distants). 
+genere une fiche de stats sur l'alignement afin de vérifier sa qualité avant de continuer. surveiller le % de reads alignés : s'il est bas, sequençage de basse qualité pour les reads utilisés ou référence incomplete ou reférence et reads non concordants (essayer d'aligner des reads d'un ind A sur un génome référence d'un ind B très éloigné)
 Cmd : samtools flagstat version_ordonnée_du_fichier.bam > stats_report.samtoolsFlagstat
 
-
-### 3 - pré-traitement avant le SNP calling
+## Pré-traitement avant le SNP calling
+NB : les commandes de GATK (soft utilisé dans la suite) sont introduites par une version raccourci du nom du soft dans gatk pour des souci de présentation. ils devraient être introduits par "java -jar GenomeAnalysisTK.jar"
 * réalignement local : des artefacts au cours de l'alignement peut mener à un mismatch à certaines positions et donc de faux-positifs en SNP calling. Des outils permettnt des realignement locaux (inclus dans GATK)
+
+**9 - gatkRealignerTargetCreator :** realignement (etape 1/2), determiner les intervales qui ont besoin de realignement
+
+**10 - gatkIndelRealigner :** realignement (etape 2/2), lancer le realigneur sur ces intervales
+
 * recalibrage du score de qualité de base: Le Phred score es la forme sous laquelle le sequencur exprime la qualité de la base. Pour que ce Phred score soit une estimation plus précise de ce qu'est la nouvelle probabilité de mismatching après le(s) realignement(s) locaux (fait dans GATK avec cmd recalibrate)
+
+**11 - gatkBaseRecalibrator :** recalibrage qualité des bases (etape 1/2)
+
+**12 - gatkPrintReads :** recalibrage qualité des bases (etape 2/2)
+
+**13 - picardToolsMarkDuplicates** (REMOVE_DUPLICATES=true) : 
+
+marque et enlève les duplicats de paires de reads pour que dans la suite on puisse travailler avec des paires uniques. Avantage = cela rectifie la profondeur de couverture augmentée par les duplicats or celle-ci est utilisée pour l'estimation des genotypes. Expliquée d'une autre manière, les models statistiques utilisés par les callers se basent sur l'indépendance : si les duplicats proviennent d'artefacts de PCR alors cette notion d'indépendance s'écroule.
 
 * Solutions de SAMtools pour realignement et recalibrage : SAMtools assigne à chaque alignement un base alignement quality (BAQ) score. Il est bas pour une base en mismatch dû à un artefact et sera plus grand en realignant localement
 
-## 4 - SNP Calling
+## SNP Calling
 La detection proprement dite des SNP 
 elle est faite par des SNP ou genotype callers. 2 types: 
 * **ceux utilisant une approche heuristique :** variant calling basé sur de multiple source d'informations concernant la structure et la qualité des données. Moins utilisés du fait de leur demande en calcul. Ex : VarScan2. Un caller basé sur un algo heuristique determine le genotype en se basant sur des seuils pour la profondeur de couv (minimum 33), la qualité de la base (minimum 20) et la fréquence de l'allèle du variant (minimum 0.08); cela est  suivi par un test exact de Fisher sur le nombre de reads supportant chaque allèle en comparant avec la distribution attendue si l'on considère les erreurs de séqueçage seulement
 * **ceux utilisant une approche probabiliste :** basée sur des mesures statistiques reflétant l'incertitude des genotypes estimés.  Plus d'iformations telles les frequences allèliques peuvent être incluses dans l'analyse. le calling est ici basé sur un calcul de vraisemblance pavec le théorème de Bayes. Après l'étape de realignement et recalibration en prétraitement du calling, les vraisemblances de chaque genotype possible (homozygote de l'allèle de ref, homozygote d'un allèle alternatif ou heterozygote) sont calculées en se basant sur les scores de qualité et le decompte d'un allèle parmi les reads à ce site de SNP; en se basant sur le framework Bayesien, la vraismblance calculée est combinée à une probabilité antérieure au genotypage pour donner une probabilité postérieure au genotypage; le genotype ayant la pls haute probabilité postérieure au genotypage est choisi. Ex: SAMtools et GATK sont tous deux basés sur cette approche probabiliste utilsant le principe Bayesien. samtools mpileup les infos dans un BAM et calcule la vraisemblance des données pour chaque gentype possible; bcftools applique la probabilité postérieure au gentypage et fait le SNP calling
 
+**14 - gatkHaplotypeCaller** (-T HaplotypeCaller): calling proprement dit. HC a de meilleures performances eentermes de nombre de detection de SNP et Indels que UnifiedGenotypeCaller. Sortie = un vcf non filtré contenant tous les variants trouvé sans restriction de type, de score de qualité sur sites ou de d'échantillons
+
+* Restriction des résultats du calling* 
+
+**15 - gatkVariantFiltration** (-T VariantFiltration couples (--filterName " " --filterExpression " ")) : ajoute à la colonne FILTER un "pass" si l'entrée respecte certains critères tel que le score de qualité des sites, la profondeur (nbre de reads) au site, etc . (https://software.broadinstitute.org/gatk/documentation/tooldocs/3.8-0/org_broadinstitute_gatk_tools_walkers_filters_VariantFiltration.php). DP : nombre de reads à la position (depth) et AD : profondeur de allèle reference et alternatif (ex: DP>=20 on peut avoir AD=10,10.
+
+**16 - gatkSelectVariants** (-T SelectVariants -selectType SNP -selectType MNP) : generer un vcf ne contenant que les vrais SNP et les MNP (multi nucleotide polymorphisms) (https://software.broadinstitute.org/gatk/documentation/tooldocs/3.8-0/org_broadinstitute_gatk_tools_walkers_variantutils_SelectVariants.php)
 
 
+** Posibilité d'amélioration du pipeline** : 
 
+- voir si pour chaque soft il y'a mieux actuellement
 
 
 # Notes
