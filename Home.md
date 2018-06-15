@@ -298,6 +298,8 @@ And finally, if any of **hasPointEvent**, **hasIndel** or **hasInsertion** is tr
 
 **10 - gatkIndelRealigner :** realignement (etape 2/2), lancer le realigneur sur ces intervales
 
+10 - gatkIndelRealigner :  java -jar GenomeAnalysisTK.jar -T IndelRealigner -R reference.fa -I sorted_bwamem_output_file.bam -targetIntervals forIndelRealigner.intervals -o realignedBam.bam 
+
 Cmd : 
 java -jar GenomeAnalysisTK.jar \
    -T IndelRealigner \
@@ -306,14 +308,58 @@ java -jar GenomeAnalysisTK.jar \
    -targetIntervals forIndelRealigner.intervals \
    -o realignedBam.bam
 NB : 
-1 - les bam d'entrée, la ref, le indels.vcf pour les indels connus doivent être ceux utilisés précédemment à l'étape RealignerTargetCreator. Le fichier .intervals utilisé doit etre output de l'étape précédente. 
+1 - le(s) bam d'entrée, la ref, le indels.vcf pour les indels connus doivent être ceux utilisés précédemment à l'étape RealignerTargetCreator. Le fichier .intervals utilisé doit etre output de l'étape précédente. 
 2 - les reads 454 ou d'autres technologies induisant de faux indels de manière inhérente ne sont pas supportés.
 3- les reads à MQ0 et ceux avec des operateurs consecutifs d'indels dans leur CIGAR string ne sont pas supportés aussi
+
 Options : 
 -known indels_to_keep.vcf -model USE_READS -LOD 5.0 --nWayOut -entropy 0.15 --maxConsensuses 30 -maxsize 3000 -maxPosMove 200 -greedy 120 -maxReads 20000 -maxInMemory 150000 -notags false
-10 - gatkIndelRealigner :  java -jar GenomeAnalysisTK.jar -T IndelRealigner -R reference.fa -I sorted_bwamem_output_file.bam -targetIntervals forIndelRealigner.intervals -o realignedBam.bam 
 
-optional params :  -known indels_to_keep.vcf -model USE_READS -LOD 5.0 --nWayOut -entropy 0.15 --maxConsensuses 30 -maxsize 3000 -maxPosMove 200 -greedy 120 -maxReads 20000 -maxInMemory 150000 -notags false
+--consensusDeterminationModel / -model : Determines how to compute the possible alternate consenses
+We recommend that users run with USE_READS when trying to realign high quality longer read data mapped with a gapped aligner; Smith-Waterman is really only necessary when using an ungapped aligner (e.g. MAQ in the case of single-end read data). The --consensusDeterminationModel argument is an enumerated type (ConsensusDeterminationModel), which can have one of the following values:
+KNOWNS_ONLY : Uses only indels from a provided ROD of known indels.
+USE_READS : Additionally uses indels already present in the original alignments of the reads.
+USE_SW : Additionally uses 'Smith-Waterman' to generate alternate consenses.
+
+--LODThresholdForCleaning / -LOD
+LOD threshold above which the cleaner will clean
+This term is equivalent to "significance" - i.e. is the improvement significant enough to merit realignment? Note that this number should be adjusted based on your particular data set. For low coverage and/or when looking for indels with low allele frequency, this number should be smaller.
+
+--nWayOut / -nWayOut
+Generate one output file for each input (-I) bam file (not compatible with -output)
+Reads from all input files will be realigned together, but then each read will be saved in the output file corresponding to the input file that the read came from. There are two ways to generate output bam file names: 1) if the value of this argument is a general string (e.g. '.cleaned.bam'), then extensions (".bam" or ".sam") will be stripped from the input file names and the provided string value will be pasted on instead; 2) if the value ends with a '.map' (e.g. input_output.map), then the two-column tab-separated file with the specified name must exist and list unique output file name (2nd column) for each input file name (1st column). Note that some GATK arguments do NOT work in conjunction with nWayOut (e.g. --disable_bam_indexing).
+
+--entropyThreshold / -entropy
+Percentage of mismatches at a locus to be considered having high entropy (0.0 < entropy <= 1.0)
+For expert users only! This is similar to the argument in the RealignerTargetCreator walker. The point here is that the realigner will only proceed with the realignment (even above the given threshold) if it minimizes entropy among the reads (and doesn't simply push the mismatch column to another position). This parameter is just a heuristic and should be adjusted based on your particular data set.
+
+--maxConsensuses / -maxConsensuses
+Max alternate consensuses to try (necessary to improve performance in deep coverage)
+For expert users only! If you need to find the optimal solution regardless of running time, use a higher number.
+
+--maxIsizeForMovement / -maxIsize
+maximum insert size of read pairs that we attempt to realign
+For expert users only!
+
+--maxPositionalMoveAllowed / -maxPosMove
+Maximum positional move in basepairs that a read can be adjusted during realignment
+For expert users only!
+
+--maxReadsForConsensuses / -greedy
+Max reads used for finding the alternate consensuses (necessary to improve performance in deep coverage)
+For expert users only! If you need to find the optimal solution regardless of running time, use a higher number.
+
+--maxReadsForRealignment / -maxReads
+Max reads allowed at an interval for realignment
+For expert users only! If this value is exceeded at a given interval, realignment is not attempted and the reads are passed to the output file(s) as-is. If you need to allow more reads (e.g. with very deep coverage) regardless of memory, use a higher number.
+
+--maxReadsInMemory / -maxInMemory
+max reads allowed to be kept in memory at a time by the SAMFileWriter
+For expert users only! To minimize memory consumption you can lower this number (but then the tool may skip realignment on regions with too much coverage; and if the number is too low, it may generate errors during realignment). Just make sure to give Java enough memory! 4Gb should be enough with the default value.
+
+--noOriginalAlignmentTags / -noTags
+Don't output the original cigar or alignment start tags for each realigned read in the output bam
+
 
 * recalibrage du score de qualité de base: Le Phred score es la forme sous laquelle le sequencur exprime la qualité de la base. Pour que ce Phred score soit une estimation plus précise de ce qu'est la nouvelle probabilité de mismatching après le(s) realignement(s) locaux (fait dans GATK avec cmd recalibrate)
 
