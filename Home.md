@@ -391,6 +391,9 @@ elle est faite par des SNP ou genotype callers. 2 types:
 ** Posibilité d'amélioration du pipeline** : 
 
 - voir si pour chaque soft il y'a mieux actuellement
+- SNP calling in the 1000 Genomes Project : 
+
+Over the course of the 1000 Genomes Project, how variants were called from the samples changed quite dramatically. Two clear lessons from the project were, when considering low coverage data, calling from multiple samples at once produces more, higher quality variants and considering the sites discovered from multiple algorithms improved the discovery rate and accuracy of discovery. Many different programs and strategies were developed over the duration of the project. The publications referred to at the top of this page are the best place to get a description of what programs were used and how the 1000 Genomes variant calling pipeline was run
 
 
 # Notes
