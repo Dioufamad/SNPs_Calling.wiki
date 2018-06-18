@@ -6,6 +6,7 @@
 - these : liste des tableaux de 3 tableaux
 - mettre des numeros d'entrées dans les liste des tableaux et figures : ce sont les numéros des figures et tableaux dans le doc
 - copier un titre sur mendeley et le coller sur un markdown va coller la citation entière
+- on a specific problem, make 1-a general description of the overlooking problem and 2- a paragraphe on the specific problem
 
 # Mendeley
 
