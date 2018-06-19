@@ -10,11 +10,14 @@
 
 # Mendeley
 
-- gris comme surlignage donne là où je m'étais arrêté
+- gris comme surlignage donne là où je m'étais arrêté/ne sera pas pris en compte
 - orange donne ce qui est interessant
-- rouge donne les futurs if not dead type of urgency readings
+- rouge donne les futurs if not dead type of urgency readings/question a poser pour cela
 - green is the definitely has to go into report (use stopped in the lastest versions how i read)
+- green, vert, violet ou d'autres couleurs successivement por diffrencier des partes d'un pprocess
 
 # Questionnements
 - whatis ???
 would lower the sequencing depths that are required for genome sequencing and resequencing experiments but not for many counting-based methods, such as RNA-seq and ChIP–seq.
+- Fragments d'ADN pouvant avoir les memes coordonnées dans le cardre d'apllications basées sur des amplicons PCR?
+- 
