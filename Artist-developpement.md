@@ -20,4 +20,5 @@
 - whatis ???
 would lower the sequencing depths that are required for genome sequencing and resequencing experiments but not for many counting-based methods, such as RNA-seq and ChIP–seq.
 - Fragments d'ADN pouvant avoir les memes coordonnées dans le cardre d'apllications basées sur des amplicons PCR?
+- barcoding et multiplexage-demultiplexage sur Illumina?
 - 
