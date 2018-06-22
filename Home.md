@@ -225,7 +225,7 @@ se fait pour la référence et/ou les reads à aligner. Les aligneurs les pls r�
 
 ## Post-traitement après l'alignement 
 4 étapes faisables avec SAMtools :  
-* **5 - Conversion du format SAM au format BAM :** genère un BAM (binary alignment map avec une taille réduite) depuis le SAM d'entrée. avantage = reduction taille des fichiers, standardisation à un même format pour les variant callers. 
+* **5 - Conversion du format SAM au format BAM :** genère un BAM (binary alignment map avec une taille réduite) depuis le SAM d'entrée. avantage = reduction taille des fichiers, standardisation à un même format pour les variant callers. Nous en profitons également pour restreindre les alignements à ceux où les reads sont bien  alignés et écarter les ducplicats PCR ou optiques
 
 Cmd : samtools view 
 
@@ -233,13 +233,20 @@ options :
  - -b: Convertir en fichier bam
  - -S: Le fichier d'entrée est un fichier sam
  - -h: Inclure le header (-H pour inclure tout sauf le header)
+ - -f 0x2 : inclure les alignés n proper pair
+ - -F 0x400 : ecarter les ducplicats (PCR comme optiques)
  - le fichier de sortie est défini avant le fichier d'entrée.
  - -o fichier_de_sortie.bam fichier_dentree.sam
 * **6 - Ordonner le bam obtenu :** ordonner les fichiers BAM suivant les coordonnées pour accélerer les étapes à suivre
 Cmd : samtools sort fichier_obtenu.bam version_ordonnée_du_fichier.bam
 * **7 - indexer le bam ordonné :** dans la suite, des outils vont parcourir le bam pour y chercher des différences d'alignements à chaque position. cela peut être accélré en créant un index pour ce bam
 Cmd : samtools index version_ordonnée_du_fichier.bam
-* **Facultatif : Enlever les duplicats :** les duplicats sont des paires de reads présentes plusieurs fois à travers les données au lieu d'une fois. Leur impact est qu'en ne les enlevant pas la profondeur de couverture est faussée. enlever les duplicats de la PCR sinon la couverture est faussée or celle-ci est utilisée par les softs de calling et la conséquence serait des genotypes surestimés (est utilisé dans certains pipelines pour être sur de très tot enlever les duplicats cependant je les veux dans mes stats et aussi j'ai pt mark duplicates après pour le faire)
+* **NB** : on aurait pu faire les étapes 6 et 7 en une seule commande avec PicardtoolsSortSam (avoir un bam trié et l'index en meme temps)
+faire : java jvm-args -jar picard.jar SortSam  VALIDATION_STRINGENCY=SILENT CREATE_INDEX=TRUE SORT_ORDER=coordinate  INPUT=output_folder/samtools_output_file.bam OUTPUT=output_folder/ptss_output_file.ba
+
+* **Facultatif : Enlever les duplicats :** les duplicats sont des paires de reads présentes plusieurs fois à travers les données au lieu d'une fois. Leur impact est qu'en ne les enlevant pas la profondeur de couverture est faussée. enlever les duplicats de la PCR sinon la couverture est faussée or celle-ci est utilisée par les softs de calling et la conséquence serait des genotypes surestimés (dans certains pipelines pour être sur de très tot enlever, on peut le faire dès l'étape de samtoolsview convertissant un sam en bam; si on veut les garder jusqu'à plus tard pt mark duplicates peut les enlever)
+cmd : picardToolsMarkDuplicates REMOVE_DUPLICATES=true 
+ou aussi 
 Cmd : samtools rmdup
 **NB :** les duplicats peuvent aussi être enlevés avec PicardtoolsMarkDuplicates plus tard. cela nous permet de les avoir dans notre rapport de stats d'alignements et de les enlever à un moment plus proche de ce qu'il vont perturber (snp calling proprement dit et genotypage)
 * **8 - Rapport de statistiques d'alignements** (automatique avec certains aligners (MOSAIK, Bowtie, SOAP2), mais pour BWA faire un SAMtools flagstat). l'analyse porte sur un .bam (sortie de la conversion avec samtools view -b). ce rapport permet entre autres d surveiller le % de reads alignés (s'il est bas, la référence est soit incomplète ou alors qu'il y'a une grande distance génomique entre les reads alignés et la référence c'est à dire qu'on est entre de comparer 2 inds relativement distants). 
@@ -363,9 +370,30 @@ Don't output the original cigar or alignment start tags for each realigned read 
 
 * recalibrage du score de qualité de base: Le Phred score es la forme sous laquelle le sequencur exprime la qualité de la base. Pour que ce Phred score soit une estimation plus précise de ce qu'est la nouvelle probabilité de mismatching après le(s) realignement(s) locaux (fait dans GATK avec cmd recalibrate)
 
-**11 - gatkBaseRecalibrator :** recalibrage qualité des bases (etape 1/2)
-
+**11 - gatkBaseRecalibrator :** recalibrage qualité des bases (etape 1/2) : 
+Variant calling algorithms rely heavily on the quality scores assigned to the individual base calls in each sequence read. These scores are per-base estimates of error emitted by the sequencing machines. Unfortunately the scores produced by the machines are subject to various sources of systematic technical error, leading to over- or under-estimated base quality scores in the data. Base quality score recalibration (BQSR) is a process in which we apply machine learning to model these errors empirically and adjust the quality scores accordingly.  first the program builds a model of covariation based on the data and a set of known variants (which you can bootstrap if there is none available for your organism), then it adjusts the base quality scores in the data based on the model. This tool performs the first step described above: it builds the model of covariation and produces the recalibration table. It operates only at sites that are not in the vcf supplied for positions to maintain as they are. we assume that all reference mismatches we see are therefore errors and indicative of poor base quality. This tool generates tables based on various user-specified covariates (such as read group, reported quality score, cycle, and context). Assuming we are working with a large amount of data, we can then calculate an empirical probability of error given the particular covariates seen at this site, where p(error) = num mismatches / num observations. The output file is a table (of the several covariate values, number of observations, number of mismatches, empirical quality score).
+cmd : 
+optional params : 
+--no_standard_covs/-noStandard : Do not use the standard set of covariates, but rather just the ones listed 
+using the -cov argument
+--covariate/ -cov : One or more covariates to be used in the recalibration. Can be specified multiple times
+--num_cpu_threads_per_data_thread / -nct : Number of CPU threads to allocate per data thread.
+Each CPU thread operates the map cycle independently, but may run into earlier scaling problems with IO than data threads. Has the benefit of not requiring X times as much memory per thread as data threads do, but rather only a constant overhead. 
+--lowMemoryMode : Reduce memory usage in multi-threaded code at the expense of threading efficiency
+ 
+--bqsrBAQGapOpenPenalty/-bqsrBAQGOP : BQSR BAQ gap open penalty (Phred Scaled). Default value is 40. 30 is perhaps better for whole genome call sets
 **12 - gatkPrintReads :** recalibrage qualité des bases (etape 2/2)
+PrintReads is a generic utility tool for manipulating sequencing data in SAM/BAM format. It can dynamically merge the contents of multiple input BAM files, resulting in merged output sorted in coordinate order. It can also optionally filter reads based on various read properties such as read group tags using the `--read_filter/-rf` command line argument (see documentation on read filters for more information).
+
+Note that when PrintReads is used as part of the Base Quality Score Recalibration workflow, it takes the `--BQSR` engine argument, which is listed under Inherited Arguments > CommandLineGATK below.
+
+Cmd : java -jar GenomeAnalysisTK.jar -T PrintReads -R reference.fa -I sorted_bam.bam -o output.bam 
+optionals params : 
+--read_filter/ -rf : MappingQualityZero and others bad reads
+-n : Print the first n reads from the file, discarding the rest
+-dfrac DEC : dowsamples the bam file to DEC%
+--platform : Exclude all reads with this platform from the output
+--readgroup : Exclude all reads with this read group from the output
 
 **13 - picardToolsMarkDuplicates** (REMOVE_DUPLICATES=true) : 
 
@@ -380,6 +408,26 @@ elle est faite par des SNP ou genotype callers. 2 types:
 * **ceux utilisant une approche probabiliste :** basée sur des mesures statistiques reflétant l'incertitude des genotypes estimés.  Plus d'iformations telles les frequences allèliques peuvent être incluses dans l'analyse. le calling est ici basé sur un calcul de vraisemblance pavec le théorème de Bayes. Après l'étape de realignement et recalibration en prétraitement du calling, les vraisemblances de chaque genotype possible (homozygote de l'allèle de ref, homozygote d'un allèle alternatif ou heterozygote) sont calculées en se basant sur les scores de qualité et le decompte d'un allèle parmi les reads à ce site de SNP; en se basant sur le framework Bayesien, la vraismblance calculée est combinée à une probabilité antérieure au genotypage pour donner une probabilité postérieure au genotypage; le genotype ayant la pls haute probabilité postérieure au genotypage est choisi. Ex: SAMtools et GATK sont tous deux basés sur cette approche probabiliste utilsant le principe Bayesien. samtools mpileup les infos dans un BAM et calcule la vraisemblance des données pour chaque gentype possible; bcftools applique la probabilité postérieure au gentypage et fait le SNP calling
 
 **14 - gatkHaplotypeCaller** (-T HaplotypeCaller): calling proprement dit. HC a de meilleures performances eentermes de nombre de detection de SNP et Indels que UnifiedGenotypeCaller. Sortie = un vcf non filtré contenant tous les variants trouvé sans restriction de type, de score de qualité sur sites ou de d'échantillons
+
+
+optional params :
+--sample_ploidy/-ploidy (2) : Ploidy per sample. For pooled data, set to (Number of samples in each pool * Sample Ploidy).
+--maxReadsInRegionPerSample 10 000 : Maximum reads in an active region
+--min_base_quality_score/ -mbq (10) : Minimum base quality required to consider a base for calling
+--standard_min_confidence_threshold_for_calling/-stand_call_con (10.0): The minimum phred-scaled confidence threshold at which variants should be called
+--activeRegionIn
+ -AR : Use this interval list file as the active regions to process
+--comp : Comparison VCF file
+--bamOutput/-bamout : File to which assembled haplotypes should be written
+--kmerSize (10,25) : Kmer size to use in the read threading assembler
+--max_alternate_alleles/-maxAltAlleles (6) : Maximum number of alternate alleles to genotype
+--max_genotype_count/-maxGT (1024) : Maximum number of genotypes to consider at any site
+--maxNumHaplotypesInPopulation (128) : Maximum number of haplotypes to consider for your population
+--maxReadsInMemoryPerSample (30000) : Maximum reads per sample given to traversal map() function
+--maxTotalReadsInMemory (10000000) : Maximum total reads given to traversal map() function
+--output_mode/-out_mode : EMIT_VARIANTS_ONLY : Which type of calls we should output
+NB : see the assembly related options
+
 
 * Restriction des résultats du calling* 
 
