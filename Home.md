@@ -53,7 +53,7 @@ Elle indique l'étendue du génome sur laquelle chacune des bases qui s'y trouve
 - une certaine longueur de chacun de ces reads (L)
 - et en ce plaçant dans le cas d'une distribution aléatoire d'un génome dont la longueur de son haploide est G. NB : G est la taille de la partie du génome qui est ciblée et non la taille de tout le génome connue à ce jour. 
 **Calculs : **
-Et alors soit P cette profondeur de couverture, P = (L.N)/G. on a ici 4 paramètres l'un peut être déduit si les 3 autres sont disponibles en utilisant cette equation.
+Et alors soit P cette profondeur de couverture, `P = (L.N)/G`. on a ici 4 paramètres l'un peut être déduit si les 3 autres sont disponibles en utilisant cette equation.
 Avantage d'une profondeur plus grande : 
 Un séquençage de chaque base une seule fois dans une étude de diversité peut entrainer des faux positifs. En effet, une erreur de sequencage ne peut être dfférenciée d'une variation. Pour s'éloigner de cette ambiguité, plus on a de reads supportant une certaine à une position plus on est certain qu'il ne s'agit pas d'une erreur de sequençage. 
 **NB : Pourquoi faire du paired-ends dans ce contexte d'éviter les inconvenances du séquencage? : **
@@ -112,11 +112,12 @@ il inclut 5 parties jusqu'ici :
 ## Analyse qualité des reads
 
 **1 - FASTQC :** 
-FastQC is a tool to access the quality of reads (for example, to see where the quality scores start to significantly drop off and/or at what position that drop occurs). it does not access the quality of all reads though but only use a subsampling of the total. c'est globalement une analyse de la qualité des reads sur plusieurs tableaux. avantage = je le connais mieux et donc je peux mieux comprendre l'état de mes reads. fait ici pour voir la qualité des reads avant trimming. 
-
-`options :
+FastQC is a tool to access the quality of reads (for example, to see where the quality scores start to significantly drop off and/or at what position that drop occurs). it does not access the quality of all reads though but only use a subsampling of the total. c'est globalement une analyse de la qualité des reads sur plusieurs tableaux. avantage = je le connais mieux et donc je peux mieux comprendre l'état de mes reads. fait ici pour voir la qualité des reads avant trimming.
+``` 
+cmd : fasqc filename.fq -o outputfilename
+options :
 -o pour le fichier de sortie est nécessaire
-`
+```
 
 **2 - CUTADAPT :** 
 - pour le nettoyage de reads (avantage = je le connais mieux que d'autres comme trimmomatic)
@@ -212,7 +213,8 @@ se fait pour la référence et/ou les reads à aligner. Les aligneurs les pls r�
 => on a choisit BWA MEM: 
 
 **4 - BWA MEM :** bon compromis entre vitesse et sensibilité (% reads alignés) (output = SAM). ne pas oublier d'ajouter les readgroups (-R str): 
-
+```
+cmd : bwa mem
 => etape 1/2 : faire un bwa index reference.fasta pour créer un index 
 
 => etape 2/2 : les options de BWA MEM que l'on devrait utiliser : 
@@ -224,11 +226,11 @@ se fait pour la référence et/ou les reads à aligner. Les aligneurs les pls r�
  - forunir le fichier contenant les reads 2 du paired-end
  - -R : -R '@RG\tID:AX227\tSM:AX227\tPL:Illumina' permet de tagger (marquer) nos readgroups d'un ID (le plus souvent le nom de l'individu), d'un SM (le nom de l'échantillon) et d'un PL (nom de la platforme de séquençage ayant été utilisé pour séquencer l'échantillon et avoir ces reads). 
  - avec > fichier de sortie.sam : donner le fichier de sortie qui sera un sam
-
+```
 ## Post-traitement après l'alignement 
 4 étapes faisables avec SAMtools :  
 * **5 - Conversion du format SAM au format BAM :** genère un BAM (binary alignment map avec une taille réduite) depuis le SAM d'entrée. avantage = reduction taille des fichiers, standardisation à un même format pour les variant callers. Nous en profitons également pour restreindre les alignements à ceux où les reads sont bien  alignés et écarter les ducplicats PCR ou optiques
-
+```
 Cmd : samtools view 
 
 options : 
@@ -239,6 +241,7 @@ options :
  - -F 0x400 : ecarter les ducplicats (PCR comme optiques)
  - le fichier de sortie est défini avant le fichier d'entrée.
  - -o fichier_de_sortie.bam fichier_dentree.sam
+```
 * **6 - Ordonner le bam obtenu :** ordonner les fichiers BAM suivant les coordonnées pour accélerer les étapes à suivre
 Cmd : samtools sort fichier_obtenu.bam version_ordonnée_du_fichier.bam
 * **7 - indexer le bam ordonné :** dans la suite, des outils vont parcourir le bam pour y chercher des différences d'alignements à chaque position. cela peut être accélré en créant un index pour ce bam
