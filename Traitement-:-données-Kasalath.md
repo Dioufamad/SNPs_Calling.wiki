@@ -158,13 +158,24 @@ length	count	expect	max.err	error counts
 ```
 faisons une analyse qualité pour voir si la qualité est acceptable maintenant
 ```
+fastqc ./test2_cutadapt/*.fq -o test3_fastqc
+```
+Resultat : 
+les 9 bases en 5' ayant un per base content "shaky" sont toujours là. il faut donc ajouter les options -u/ -U avec 9
 NB : transfert regulier des données vers local soit pour visualisation ou backup
 ```
 en se plaçant dans le folder adiouf_div dans le node19: 
 rsync -arv ../adiouf_div bioinfo-nas.ird.fr:/home/adiouf/
 puis en étant en local dans le miroir de notre dossier /home/adiouf, faire : 
 rsync -arv --exclude=FASTQ-RAW-2MOD --exclude=FASTQ-RAW-MINI adiouf@bioinfo-nas.ird.fr:/home/adiouf/adiouf_div .
-
 ```
+réessayons le cutadapt : 
+```
+cutadapt -u 9 -U 9 -b ACACTCTTTCCCTACACGACGCTCTTCCGATCT -B ACACTCTTTCCCTACACGACGCTCTTCCGATCT -O 10 -m 35 -b TCTAGCCTTCTCGCAGCACATCCCTTTCTCACA -B TCTAGCCTTCTCGCAGCACATCCCTTTCTCACA -q 30,30 -o ./test2_cutadapt/AX227_1.cleaned.fastq -p ./test2_cutadapt/AX227_2.cleaned.fastq ./FASTQ-RAW-2MOD/AX227_1.fq.gz ./FASTQ-RAW-2MOD/AX227_2.fq.gz
+```
+et en résultat on a l'analyse qualité qui montre : 
 
+
+prochaine commande : 
+```
 ```
