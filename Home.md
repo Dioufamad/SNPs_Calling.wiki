@@ -115,11 +115,14 @@ il inclut 5 parties jusqu'ici :
 **1 - FASTQC :** 
 FastQC is a tool to access the quality of reads (for example, to see where the quality scores start to significantly drop off and/or at what position that drop occurs). it does not access the quality of all reads though but only use a subsampling of the total. c'est globalement une analyse de la qualité des reads sur plusieurs tableaux. avantage = je le connais mieux et donc je peux mieux comprendre l'état de mes reads. fait ici pour voir la qualité des reads avant trimming.
 ``` 
-cmd : fasqc filename.fq -o outputfilename
+cmd : fasqc filename.fq -o dir_to_put_the_output_files
 options :
--o pour le fichier de sortie est nécessaire
+-o pour definir le dossier de sortie (nécessaire)
 ```
-
+Inteprétation : 
+- how to spot the errors data? http://www.bioinformatics.babraham.ac.uk/training/Sequence_QC_Course/How%20sequencing%20experiments%20fail.pdf
+- comment comprendr le gros de lanalyse : http://www.bioinformatics.babraham.ac.uk/training/Sequence_QC_Course/Developing%20and%20Implementing%20QC.pdf
+- comprendre le niveau de duplication : https://www.biostars.org/p/107402/
 **2 - CUTADAPT :** 
 - pour le nettoyage de reads (avantage = je le connais mieux que d'autres comme trimmomatic)
 cutadapt enlève les bases respectant certaine caractéristiques fournies à l'outil. Un cas de ce travail est le trimming (raccourcir en coupant sur les extremités). les options -a (--adapter=ADAPTER) et -g (--front=ADAPTER)  permettent par exemple de couper rspectivement en 3' et 5' des séquences d'adaptateurs et en même temps toutes les bases suivant vers la fin de cette extrémité. Avec $ et ^ (anchoring), il est possible de respectivement préciser si l'adaptateur est trimmé si et seulement si sa séquence finit ou débute celle du read. A ce point, des options plus puissantes existent et seront utilisées (voir ci dessous). voir (http://gensoft.pasteur.fr/docs/cutadapt/1.8.3/guide.html) pour une figure sur les positions 5', 3' sur les reads et comment apparait l'ancrage.
@@ -183,8 +186,11 @@ Output:
                         demultiplex reads into multiple files. Default: write
                         to standard output
     -p FILE, --paired-output=FILE
-                        Write second read in a pair to FILE.
+                        Write second read in a pair to FILE. in the commande line, the name of each the 2 output fastq cleaned files have to be given before the name of each the 2 input fastq file that are to be cleaned. the -p is to be put between the name of 1st ouput and the 2nd output. also write the the 1st input file before the 2nd input file.
 ```
+
+Essayer aussi Atropos :
+
 **3 - FASTQC :**
 fait ici pour voir la qualité des reads après trimming
 
