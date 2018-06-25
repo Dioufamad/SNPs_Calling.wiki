@@ -156,7 +156,15 @@ length	count	expect	max.err	error counts
 12	11	0.2	1	0 11
 13	6	0.1	1	0 6
 ```
+faisons une analyse qualité pour voir si la qualité est acceptable maintenant
 ```
+NB : transfert regulier des données vers local soit pour visualisation ou backup
 ```
+en se plaçant dans le folder adiouf_div dans le node19: 
+rsync -arv ../adiouf_div bioinfo-nas.ird.fr:/home/adiouf/
+puis en étant en local dans le miroir de notre dossier /home/adiouf, faire : 
+rsync -arv --exclude=FASTQ-RAW-2MOD --exclude=FASTQ-RAW-MINI adiouf@bioinfo-nas.ird.fr:/home/adiouf/adiouf_div .
+
 ```
+
 ```
