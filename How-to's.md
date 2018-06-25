@@ -1,1 +1,3 @@
-Markdown of Git's wiki : https://github.com/adam-p/markdown-here/wiki/Markdown-Cheatsheet
+- Markdown of Git's wiki : https://github.com/adam-p/markdown-here/wiki/Markdown-Cheatsheet
+- linux cheatseet : http://sites.tufts.edu/cbi/files/2013/01/linux_cheat_sheet.pdf
+- linux manual  : http://www.bioinformatics.babraham.ac.uk/training/Introduction%20to%20unix.pdf
