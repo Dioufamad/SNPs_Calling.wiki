@@ -243,23 +243,34 @@ options :
  - -o fichier_de_sortie.bam fichier_dentree.sam
 ```
 * **6 - Ordonner le bam obtenu :** ordonner les fichiers BAM suivant les coordonnées pour accélerer les étapes à suivre
+```
 Cmd : samtools sort fichier_obtenu.bam version_ordonnée_du_fichier.bam
+```
 * **7 - indexer le bam ordonné :** dans la suite, des outils vont parcourir le bam pour y chercher des différences d'alignements à chaque position. cela peut être accélré en créant un index pour ce bam
+```
 Cmd : samtools index version_ordonnée_du_fichier.bam
-* **NB** : on aurait pu faire les étapes 6 et 7 en une seule commande avec PicardtoolsSortSam (avoir un bam trié et l'index en meme temps)
-faire : java jvm-args -jar picard.jar SortSam  VALIDATION_STRINGENCY=SILENT CREATE_INDEX=TRUE SORT_ORDER=coordinate  INPUT=output_folder/samtools_output_file.bam OUTPUT=output_folder/ptss_output_file.ba
+```
+* **NB** : on aurait pu faire les étapes 6 et 7 en une seule commande avec PicardtoolsSortSam (avoir un bam trié et l'index en meme temps). faire : 
+```
+java jvm-args -jar picard.jar SortSam  VALIDATION_STRINGENCY=SILENT CREATE_INDEX=TRUE SORT_ORDER=coordinate  INPUT=output_folder/samtools_output_file.bam OUTPUT=output_folder/ptss_output_file.ba
+```
 
 * **Facultatif : Enlever les duplicats :** les duplicats sont des paires de reads présentes plusieurs fois à travers les données au lieu d'une fois. Leur impact est qu'en ne les enlevant pas la profondeur de couverture est faussée. enlever les duplicats de la PCR sinon la couverture est faussée or celle-ci est utilisée par les softs de calling et la conséquence serait des genotypes surestimés (dans certains pipelines pour être sur de très tot enlever, on peut le faire dès l'étape de samtoolsview convertissant un sam en bam; si on veut les garder jusqu'à plus tard pt mark duplicates peut les enlever)
+```
 cmd : picardToolsMarkDuplicates REMOVE_DUPLICATES=true 
+```
 ou aussi 
+```
 Cmd : samtools rmdup
+```
 **NB :** les duplicats peuvent aussi être enlevés avec PicardtoolsMarkDuplicates plus tard. cela nous permet de les avoir dans notre rapport de stats d'alignements et de les enlever à un moment plus proche de ce qu'il vont perturber (snp calling proprement dit et genotypage)
 * **8 - Rapport de statistiques d'alignements** (automatique avec certains aligners (MOSAIK, Bowtie, SOAP2), mais pour BWA faire un SAMtools flagstat). l'analyse porte sur un .bam (sortie de la conversion avec samtools view -b). ce rapport permet entre autres d surveiller le % de reads alignés (s'il est bas, la référence est soit incomplète ou alors qu'il y'a une grande distance génomique entre les reads alignés et la référence c'est à dire qu'on est entre de comparer 2 inds relativement distants). 
 genere une fiche de stats sur l'alignement afin de vérifier sa qualité avant de continuer. surveiller le % de reads alignés : s'il est bas, sequençage de basse qualité pour les reads utilisés ou référence incomplete ou reférence et reads non concordants (essayer d'aligner des reads d'un ind A sur un génome référence d'un ind B très éloigné)
+```
 Cmd : samtools flagstat version_ordonnée_du_fichier.bam > stats_report.samtoolsFlagstat
-
+```
 ## Pré-traitement avant le SNP calling
-NB : les commandes de GATK (soft utilisé dans la suite) sont introduites par une version raccourci du nom du soft dans gatk pour des souci de présentation. ils devraient être introduits par "java -jar GenomeAnalysisTK.jar"
+NB : les commandes de GATK (soft utilisé dans la suite) sont introduites par une version raccourci du nom du soft dans gatk pour des souci de présentation. ils devraient être introduits par `java -jar GenomeAnalysisTK.jar`
 * réalignement local : des artefacts au cours de l'alignement peut mener à un mismatch à certaines positions et donc de faux-positifs en SNP calling. Des outils permettnt des realignement locaux (inclus dans GATK).
 Explication : l'occurrence d'un indel  chez l'individu séquencé, a pour conséquence des reads qui peuvent en début ou fin couvrir cet indel. alors a l'alignement, meme si ces reads sont correctement alignés, les autres bases du read peuvent etre en mismatch. ces mismatchs s'il ne sont pas corrigés en les minimisant au moins vont ressortir comme des SNPs alors qu'ils ne le sont pas t sont juste des bases décalées par rapport à celles contenues dans la référence. l'alignement local est fait pour cela et ce sera fait pour les intervalles sur les reads qui sont mal alignés à cause d'indels.
 
@@ -271,7 +282,7 @@ Limites :
 2- les reads de la technologie 454 contient de manière inhérente de faux indels. le realigner ne fonctionnra pas sur les reads de tels outils. 
 3 - d'autres reads ignorés sont ceux ayant MQ0 et ceux ayant des operateurs d'indels consecutifs dans leur CIGAR string
 NB : Reads filters and multi-threading option can be given. Read filters are applied to the data before the processing by the RelignerTargetCreator. see the documentation (https://software.broadinstitute.org/gatk/documentation/tooldocs/3.8-0/org_broadinstitute_gatk_tools_walkers_indels_RealignerTargetCreator.php) for on overview on them
-
+```
 Cmd : 
 java -jar GenomeAnalysisTK.jar \
    -T RealignerTargetCreator \
@@ -284,9 +295,10 @@ optional :
 -minReads (4) : minimum reads at a locus to enable using the entropy calculation
 -mismatch (0.0) : fraction of base qualities needing to mismatch for a position to have high entropy. To disable this behavior, set this value to <= 0 or > 1. This feature is really only necessary when using an ungapped aligner (e.g. MAQ in the case of single-end read data) and should be used in conjunction with '--model USE_SW' in the IndelRealigner. 
 -window (10) : window size for calculating entropy or SNP clusters. Any two SNP calls and/or high entropy positions are considered clustered when they occur no more than this many basepairs apart. Must be > 1.
-
+```
 * **how does the target creator works :** 
 see at (https://gatkforums.broadinstitute.org/gatk/discussion/6284/realignertargetcreator-entropy-values-in-output)
+```
 looking for mismatches using this:
 if ( p.getBase() != refBase )
     mismatchQualities += p.getQual();
@@ -301,7 +313,7 @@ if ( p.isDeletion() || p.isBeforeInsertion() ) {
         hasInsertion = true;
 }
 And finally, if any of **hasPointEvent**, **hasIndel** or **hasInsertion** is true, then the tool outputs the coordinates of the interval to the output file. So its understandable that it's not really set up to output an entropy score -- and indeed there is only a score for the mismatch case, not for the indel cases. So it would take some dev work to get this working to some extent.
-
+```
 ----------------------------
 * **a possible way to find potentially off-target regions for CRISPR/Cas9 WGS data :** 
 1 - using the RealignerTargetCreator to output the entropy scores would require dev time, instead use HC with a special option : 
@@ -310,7 +322,8 @@ And finally, if any of **hasPointEvent**, **hasIndel** or **hasInsertion** is tr
 
 **10 - gatkIndelRealigner :** realignement (etape 2/2), lancer le realigneur sur ces intervales
 
-10 - gatkIndelRealigner :  java -jar GenomeAnalysisTK.jar -T IndelRealigner -R reference.fa -I sorted_bwamem_output_file.bam -targetIntervals forIndelRealigner.intervals -o realignedBam.bam 
+```
+java -jar GenomeAnalysisTK.jar -T IndelRealigner -R reference.fa -I sorted_bwamem_output_file.bam -targetIntervals forIndelRealigner.intervals -o realignedBam.bam 
 
 Cmd : 
 java -jar GenomeAnalysisTK.jar \
@@ -371,12 +384,13 @@ For expert users only! To minimize memory consumption you can lower this number 
 
 --noOriginalAlignmentTags / -noTags
 Don't output the original cigar or alignment start tags for each realigned read in the output bam
-
+```
 
 * recalibrage du score de qualité de base: Le Phred score es la forme sous laquelle le sequencur exprime la qualité de la base. Pour que ce Phred score soit une estimation plus précise de ce qu'est la nouvelle probabilité de mismatching après le(s) realignement(s) locaux (fait dans GATK avec cmd recalibrate)
 
 **11 - gatkBaseRecalibrator :** recalibrage qualité des bases (etape 1/2) : 
 Variant calling algorithms rely heavily on the quality scores assigned to the individual base calls in each sequence read. These scores are per-base estimates of error emitted by the sequencing machines. Unfortunately the scores produced by the machines are subject to various sources of systematic technical error, leading to over- or under-estimated base quality scores in the data. Base quality score recalibration (BQSR) is a process in which we apply machine learning to model these errors empirically and adjust the quality scores accordingly.  first the program builds a model of covariation based on the data and a set of known variants (which you can bootstrap if there is none available for your organism), then it adjusts the base quality scores in the data based on the model. This tool performs the first step described above: it builds the model of covariation and produces the recalibration table. It operates only at sites that are not in the vcf supplied for positions to maintain as they are. we assume that all reference mismatches we see are therefore errors and indicative of poor base quality. This tool generates tables based on various user-specified covariates (such as read group, reported quality score, cycle, and context). Assuming we are working with a large amount of data, we can then calculate an empirical probability of error given the particular covariates seen at this site, where p(error) = num mismatches / num observations. The output file is a table (of the several covariate values, number of observations, number of mismatches, empirical quality score).
+```
 cmd : 
 optional params : 
 --no_standard_covs/-noStandard : Do not use the standard set of covariates, but rather just the ones listed 
@@ -387,11 +401,12 @@ Each CPU thread operates the map cycle independently, but may run into earlier s
 --lowMemoryMode : Reduce memory usage in multi-threaded code at the expense of threading efficiency
  
 --bqsrBAQGapOpenPenalty/-bqsrBAQGOP : BQSR BAQ gap open penalty (Phred Scaled). Default value is 40. 30 is perhaps better for whole genome call sets
+```
 **12 - gatkPrintReads :** recalibrage qualité des bases (etape 2/2)
 PrintReads is a generic utility tool for manipulating sequencing data in SAM/BAM format. It can dynamically merge the contents of multiple input BAM files, resulting in merged output sorted in coordinate order. It can also optionally filter reads based on various read properties such as read group tags using the `--read_filter/-rf` command line argument (see documentation on read filters for more information).
 
 Note that when PrintReads is used as part of the Base Quality Score Recalibration workflow, it takes the `--BQSR` engine argument, which is listed under Inherited Arguments > CommandLineGATK below.
-
+```
 Cmd : java -jar GenomeAnalysisTK.jar -T PrintReads -R reference.fa -I sorted_bam.bam -o output.bam 
 optionals params : 
 --read_filter/ -rf : MappingQualityZero and others bad reads
@@ -399,7 +414,7 @@ optionals params :
 -dfrac DEC : dowsamples the bam file to DEC%
 --platform : Exclude all reads with this platform from the output
 --readgroup : Exclude all reads with this read group from the output
-
+```
 **13 - picardToolsMarkDuplicates** (REMOVE_DUPLICATES=true) : 
 
 marque et enlève les duplicats de paires de reads pour que dans la suite on puisse travailler avec des paires uniques. Avantage = cela rectifie la profondeur de couverture augmentée par les duplicats or celle-ci est utilisée pour l'estimation des genotypes. Expliquée d'une autre manière, les models statistiques utilisés par les callers se basent sur l'indépendance : si les duplicats proviennent d'artefacts de PCR alors cette notion d'indépendance s'écroule.
@@ -414,7 +429,8 @@ elle est faite par des SNP ou genotype callers. 2 types:
 
 **14 - gatkHaplotypeCaller** (-T HaplotypeCaller): calling proprement dit. HC a de meilleures performances eentermes de nombre de detection de SNP et Indels que UnifiedGenotypeCaller. Sortie = un vcf non filtré contenant tous les variants trouvé sans restriction de type, de score de qualité sur sites ou de d'échantillons
 
-
+```
+cmd : 
 optional params :
 --sample_ploidy/-ploidy (2) : Ploidy per sample. For pooled data, set to (Number of samples in each pool * Sample Ploidy).
 --maxReadsInRegionPerSample 10 000 : Maximum reads in an active region
@@ -432,14 +448,20 @@ optional params :
 --maxTotalReadsInMemory (10000000) : Maximum total reads given to traversal map() function
 --output_mode/-out_mode : EMIT_VARIANTS_ONLY : Which type of calls we should output
 NB : see the assembly related options
-
+```
 
 * Restriction des résultats du calling* 
 
 **15 - gatkVariantFiltration** (-T VariantFiltration couples (--filterName " " --filterExpression " ")) : ajoute à la colonne FILTER un "pass" si l'entrée respecte certains critères tel que le score de qualité des sites, la profondeur (nbre de reads) au site, etc . (https://software.broadinstitute.org/gatk/documentation/tooldocs/3.8-0/org_broadinstitute_gatk_tools_walkers_filters_VariantFiltration.php). DP : nombre de reads à la position (depth) et AD : profondeur de allèle reference et alternatif (ex: DP>=20 on peut avoir AD=10,10.
-
+```
+Cmd : 
+optionals params : 
+```
 **16 - gatkSelectVariants** (-T SelectVariants -selectType SNP -selectType MNP) : generer un vcf ne contenant que les vrais SNP et les MNP (multi nucleotide polymorphisms) (https://software.broadinstitute.org/gatk/documentation/tooldocs/3.8-0/org_broadinstitute_gatk_tools_walkers_variantutils_SelectVariants.php)
-
+```
+Cmd : 
+optionals params : 
+```
 
 ** Posibilité d'amélioration du pipeline** : 
 
