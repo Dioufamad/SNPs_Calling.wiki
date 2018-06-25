@@ -3,7 +3,7 @@
 - folder FAST-RAW-MINI : contains for 3 samples, the reduced versions of their fasq files to 10 000 reads each (20000 for a samples) and we have 3 samples of those. destined to smal and fast tests.
 - folder test1_fastqc : contains the results of the FASTQC tool for quality control
 
-# 1-analyse qalité
+# 1-analyse qualité
 ```
 fastqc FASTQ-RAW-2MOD/AX227_1.fq.gz -o test1_fastqc/
 fastqc FASTQ-RAW-2MOD/AX227_2.fq.gz -o test1_fastqc/
@@ -173,8 +173,15 @@ réessayons le cutadapt :
 ```
 cutadapt -u 9 -U 9 -b ACACTCTTTCCCTACACGACGCTCTTCCGATCT -B ACACTCTTTCCCTACACGACGCTCTTCCGATCT -O 10 -m 35 -b TCTAGCCTTCTCGCAGCACATCCCTTTCTCACA -B TCTAGCCTTCTCGCAGCACATCCCTTTCTCACA -q 30,30 -o ./test2_cutadapt/AX227_1.cleaned.fastq -p ./test2_cutadapt/AX227_2.cleaned.fastq ./FASTQ-RAW-2MOD/AX227_1.fq.gz ./FASTQ-RAW-2MOD/AX227_2.fq.gz
 ```
-et en résultat on a l'analyse qualité qui montre : 
+# et en résultat on a l'analyse qualité qui montre : 
 
+des reads entre 59/60 et 74 b. juste deux warnings (pr sequence gc content et sequence length distribution) et per base sequence content est stable maintenant. 
+- pour le psGCc, c'est normal car il est assez etonnant d'avoir pile ce qu'on a en théorie. 
+- et pour la sld, c'est acceptable car la taille des sequences est ici donnée pour nous informer mais on doit de toute façon utiliser cs sequences quel que soit leur taille. 
+
+# Alignement : 
+```
+```
 
 prochaine commande : 
 ```
