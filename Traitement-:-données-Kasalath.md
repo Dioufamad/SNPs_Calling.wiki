@@ -794,20 +794,82 @@ A revoir :
 - pour travailler sur les memes données pour des SV, refaire le bwamem mais sans l'option -M sinon les régions secondaires des splitreads seront justes des alignements secondaires et non supllémentaires
 - comprendre le stdout de la commade bwamem dans les détails et ce qu'il fait succesivement
 
+# Post-traitement de l'alignement
+# 5 - restriction des alignement aux alignement necessaires
+on veut faire du snp calling alors les paires de reads proprement alignés sont ce qui est nécessaire. on ne garde que cela et on enlève les duplicats en même temps. on en profite pour avoir deja un bam
+
+```
+samtools view -b -S -h  -f 0x2 -F 0x400 -o AX227_vsMSU7_bwamem_pp_nodup.bam AX227_vsMSU7_bwamem.sam
+```
+# 6 - ordonner et avoir un index en une fois
+```
+java jvm-args -jar picard.jar SortSam VALIDATION_STRINGENCY=SILENT CREATE_INDEX=TRUE SORT_ORDER=coordinate INPUT=output_folder/samtools_output_file.bam OUTPUT=output_folder/ptss_output_file.ba
+```
+ne marche pas!
+commande corrigée : 
+```
+/usr/bin/java -Xmx12g -jar /usr/local/picard-tools-2.5.0/picard.jar SortSam VALIDATION_STRINGENCY=SILENT CREATE_INDEX=TRUE SORT_ORDER=coordinate INPUT=../test5_sview_pp_nodup/AX227_vsMSU7_bwamem_pp_nodup.bam OUTPUT=./AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.bam
+```
+- NB : -Xmx12g donne la taille maximale de memoire disponible pour la JVM. 
+un fichier .bam est ordonné et un index .bai sont produits et voici le stdout : 
+```
+[Tue Jun 26 13:57:10 CEST 2018] picard.sam.SortSam INPUT=../test5_sview_pp_nodup/AX227_vsMSU7_bwamem_pp_nodup.bam OUTPUT=./AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.bam SORT_ORDER=coordinate VALIDATION_STRINGENCY=SILENT CREATE_INDEX=true    VERBOSITY=INFO QUIET=false COMPRESSION_LEVEL=5 MAX_RECORDS_IN_RAM=500000 CREATE_MD5_FILE=false GA4GH_CLIENT_SECRETS=client_secrets.json
+[Tue Jun 26 13:57:10 CEST 2018] Executing as adiouf@node19.alineos.net on Linux 3.10.0-693.11.6.el7.x86_64 amd64; OpenJDK 64-Bit Server VM 1.8.0_65-b17; Picard version: 2.5.0(2c370988aefe41f579920c8a6a678a201c5261c1_1466708365)
+INFO	2018-06-26 13:57:39	SortSam	Finished reading inputs, merging and writing to output now.
+[Tue Jun 26 13:58:42 CEST 2018] picard.sam.SortSam done. Elapsed time: 1,53 minutes.
+Runtime.totalMemory()=2715287552
+[adiouf@node19 test6_sortsam]$ 
+```
+- revoir la liste des outils picard tools avec `java -jar /usr/local/picard-tools-2.5.0/picard.jar -h`
+- utiliser la commande de toggle pour picardtools sortsam mais reoir après dans le détail ce que c'est
+
+# 7 - stats sur l'alignement
+```
+samtools flagstat ../test6_sortsam/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.bam > AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.samtoolsFlagstat
+```
+le rapport généré montre :
+```
+5550596 + 0 in total (QC-passed reads + QC-failed reads)
+3148 + 0 secondary
+0 + 0 supplementary
+0 + 0 duplicates
+5550596 + 0 mapped (100.00% : N/A)
+5547448 + 0 paired in sequencing
+2773724 + 0 read1
+2773724 + 0 read2
+5547448 + 0 properly paired (100.00% : N/A)
+5547448 + 0 with itself and mate mapped
+0 + 0 singletons (0.00% : N/A)
+0 + 0 with mate mapped to a different chr
+0 + 0 with mate mapped to a different chr (mapQ>=5)
+```
+# Pré-traitement au calling
+- cette partie est faite avec GATK. La version 3.3 est utilisée dans toggle. Si l'on veut tout repeter avec toggle en s'assurant d juste le refaire plus rapidement de manière automatisée sans rien changer dans les output, il faudrait tester avec cette version. 
+- cependant à la date actuelle du 26/06/2018, la dernière version de GA## K est la 4.0. il faudrait plus tard la comparer avec la 3.3 de toggle et savoir sur laquelle rester pour la suite.
+Dans toute la suite, GATK 3.3 est utlisé.
+# 8-1-RealignerTargetCreator
+cherchons les intervalles nécessitant un realignement
+```
+/usr/bin/java -Xmx12g -jar /usr/local/picard-tools-2.5.0/picard.jar SortSam VALIDATION_STRINGENCY=SILENT CREATE_INDEX=TRUE SORT_ORDER=coordinate INPUT=../test5_sview_pp_nodup/AX227_vsMSU7_bwamem_pp_nodup.bam OUTPUT=./AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.bam
+
+/usr/bin/java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T RealignerTargetCreator  
+```
+Pour vérifier les options d'un outil, faire : 
+/usr/bin/java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T RealignerTargetCreator --help
 
 
+# 8-2-IndealRealigner
+Relignons maintenant
 ```
 K
 ```
+# 8-3-BaseRecalibrator
+Reestimer les scores de qualité d'alignement des bases
 ```
 K
 ```
-```
-K
-```
-```
-K
-```
+# 8-4-PrintReads
+renvoyons les alignements corrigés 
 ```
 K
 ```
