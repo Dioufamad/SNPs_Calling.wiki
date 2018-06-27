@@ -398,7 +398,7 @@ Don't output the original cigar or alignment start tags for each realigned read 
 **11 - gatkBaseRecalibrator :** recalibrage qualité des bases (etape 1/2) : 
 Variant calling algorithms rely heavily on the quality scores assigned to the individual base calls in each sequence read. These scores are per-base estimates of error emitted by the sequencing machines. Unfortunately the scores produced by the machines are subject to various sources of systematic technical error, leading to over- or under-estimated base quality scores in the data. Base quality score recalibration (BQSR) is a process in which we apply machine learning to model these errors empirically and adjust the quality scores accordingly.  first the program builds a model of covariation based on the data and a set of known variants (which you can bootstrap if there is none available for your organism), then it adjusts the base quality scores in the data based on the model. This tool performs the first step described above: it builds the model of covariation and produces the recalibration table. It operates only at sites that are not in the vcf supplied for positions to maintain as they are. we assume that all reference mismatches we see are therefore errors and indicative of poor base quality. This tool generates tables based on various user-specified covariates (such as read group, reported quality score, cycle, and context). Assuming we are working with a large amount of data, we can then calculate an empirical probability of error given the particular covariates seen at this site, where p(error) = num mismatches / num observations. The output file is a table (of the several covariate values, number of observations, number of mismatches, empirical quality score).
 ```
-cmd : 
+cmd :  java -jar GenomeAnalysisTK.jar -T baseRecalibrator -R reference.fa -I realignedBam.bam -o recal_data.table 
 optional params : 
 --no_standard_covs/-noStandard : Do not use the standard set of covariates, but rather just the ones listed 
 using the -cov argument
@@ -417,7 +417,7 @@ Note that when PrintReads is used as part of the Base Quality Score Recalibratio
 Input covariates table file for on-the-fly base quality score recalibration
 Enables on-the-fly recalibrate of base qualities, intended primarily for use with BaseRecalibrator and PrintReads (see Best Practices workflow documentation). The covariates tables are produced by the BaseRecalibrator tool. Please be aware that you should only run recalibration with the covariates file created on the same input BAM(s) or CRAM(s).
 ```
-Cmd : java -jar GenomeAnalysisTK.jar -T PrintReads -R reference.fa -I sorted_bam.bam -o output.bam 
+Cmd : java -jar GenomeAnalysisTK.jar -T PrintReads -R reference.fa -I realignedBam.bam -o recalibrated.bam --BSQR recal_data.table
 optionals params : 
 --read_filter/ -rf : MappingQualityZero and others bad reads
 -n : Print the first n reads from the file, discarding the rest
@@ -462,12 +462,95 @@ NB : see the assembly related options
 
 * Restriction des résultats du calling* 
 
-**15 - gatkVariantFiltration** (-T VariantFiltration couples (--filterName " " --filterExpression " ")) : ajoute à la colonne FILTER un "pass" si l'entrée respecte certains critères tel que le score de qualité des sites, la profondeur (nbre de reads) au site, etc . (https://software.broadinstitute.org/gatk/documentation/tooldocs/3.8-0/org_broadinstitute_gatk_tools_walkers_filters_VariantFiltration.php). DP : nombre de reads à la position (depth) et AD : profondeur de allèle reference et alternatif (ex: DP>=20 on peut avoir AD=10,10.
+**15 - gatkVariantFiltration** (-T VariantFiltration couples (--filterName " " --filterExpression " ")) : Filter variant calls based on INFO and FORMAT annotations. ajoute à la colonne FILTER un "pass" si l'entrée respecte certains critères tel que le score de qualité des sites, la profondeur (nbre de reads) au site, etc . (https://software.broadinstitute.org/gatk/documentation/tooldocs/3.8-0/org_broadinstitute_gatk_tools_walkers_filters_VariantFiltration.php). DP : nombre de reads à la position (depth) et AD : profondeur de allèle reference et alternatif (ex: DP>=20 on peut avoir AD=10,10.
 ```
-Cmd : 
+Cmd :
+ java -jar GenomeAnalysisTK.jar \
+   -T VariantFiltration \
+   -R reference.fasta \
+   -o output.vcf \
+   --filterExpression "AB < 0.2 || MQ0 > 50" \
+   --filterName "SomeFilterName" 
+ 
 optionals params : 
+--variant / -V
+Input VCF file
+Variants from this VCF file are used by this tool as input. The file must at least contain the standard VCF header lines, but can be empty (i.e., no variants are contained in the file).
+
+This argument supports reference-ordered data (ROD) files in the following formats: BCF2, VCF, VCF3
+--clusterSize / -cluster (3)
+The number of SNPs which make up a cluster
+Works together with the {@code --clusterWindowSize} argument.
+--clusterWindowSize / -window (0)
+The window size (in bases) in which to evaluate clustered SNPs
+Works together with the {@code --clusterWindowSize} argument. To disable the clustered SNP filter, set this value to less than 1.
+--filterExpression / -filter
+One or more expression used with INFO fields to filter
+VariantFiltration accepts any number of JEXL expressions (so you can have two named filters by using {@code --filterName One --filterExpression "X < 1" --filterName Two --filterExpression "X > 2"}).
+--filterName / -filterName 
+Names to use for the list of filters
+This name is put in the
+FILTER
+field for variants that get filtered. Note that there must be a 1-to-1 mapping between filter expressions and filter names.
+--genotypeFilterExpression / -G_filter
+One or more expression used with FORMAT (sample/genotype-level) fields to filter (see documentation guide for more info)
+Similar to the
+
+INFO
+field based expressions, but used on the
+FORMAT
+(genotype) fields instead. {@link VariantFiltration} will add the sample-level
+FT
+tag to the
+FORMAT
+field of filtered samples (this does not affect the record's
+FILTER
+tag). One can filter normally based on most fields (e.g. {@code "GQ < 5.0"}), but the
+GT
+(genotype) field is an exception. We have put in convenience methods so that one can now filter out hets ({@code "isHet == 1"}), refs ({@code "isHomRef == 1"}), or homs ({@code "isHomVar == 1"}). Also available are expressions {@code isCalled}, {@code isNoCall}, {@code isMixed}, and {@code isAvailable}, in accordance with the methods of the {@link Genotype} object.
+--genotypeFilterName / -G_filterName
+Names to use for the list of sample/genotype filters (must be a 1-to-1 mapping); this name is put in the FILTER field for variants that get filtered
+Similar to the
+
+INFO
+field based expressions, but used on the
+FORMAT
+(genotype) fields instead.
+--mask / -mask
+Input ROD mask
+Any variant which overlaps entries from the provided mask rod will be filtered. If the user wants logic to be reversed, i.e. filter variants that do not overlap with provided mask, then argument {@code -filterNotInMask} can be used. Note that it is up to the user to adapt the name of the mask to make it clear that the reverse logic was used (e.g. if masking against Hapmap, use {@code -maskName=hapmap} for the normal masking and {@code -maskName=not_hapmap} for the reverse masking).
+
+This argument supports reference-ordered data (ROD) files in the following formats: BCF2, BEAGLE, BED, BEDTABLE, EXAMPLEBINARY, RAWHAPMAP, REFSEQ, SAMPILEUP, SAMREAD, TABLE, VCF, VCF3
+--filterNotInMask / -filterNotInMask
+Filter records NOT in given input mask.
+By default, if the {@code -mask} argument is used, any variant falling in a mask will be filtered. If this argument is used, logic is reversed, and variants falling outside a given mask will be filtered. Use case is, for example, if we have an interval list or BED file with "good" sites. Note that it is up to the user to adapt the name of the mask to make it clear that the reverse logic was used (e.g. if masking against Hapmap, use {@code -maskName=hapmap} for the normal masking and {@code -maskName=not_hapmap} for the reverse masking).
+--maskName / -maskName
+The text to put in the FILTER field if a 'mask' rod is provided and overlaps with a variant call
+When using the {@code -mask} argument, the {@code maskName} will be annotated in the variant record. Note that when using the {@code -filterNotInMask} argument to reverse the masking logic, it is up to the user to adapt the name of the mask to make it clear that the reverse logic was used (e.g. if masking against Hapmap, use {@code -maskName=hapmap} for the normal masking and {@code -maskName=not_hapmap} for the reverse masking).
+--maskExtension / -maskExtend (0)
+How many bases beyond records from a provided 'mask' rod should variants be filtered
+--invalidatePreviousFilters / NA (false)
+Remove previous filters applied to the VCF
+Invalidate previous filters applied to the {@link VariantContext}, applying only the filters here.
+--invertFilterExpression / -invfilter (false)
+Invert the selection criteria for --filterExpression
+Invert the selection criteria for {@code --filterExpression}.
+--invertGenotypeFilterExpression / -invG_filter (false)
+Invert the selection criteria for --genotypeFilterExpression
+Invert the selection criteria for {@code --genotypeFilterExpression}.
+--missingValuesInExpressionsShouldEvaluateAsFailing / NA
+When evaluating the JEXL expressions, missing values should be considered failing the expression
+By default, if JEXL cannot evaluate your expression for a particular record because one of the annotations is not present, the whole expression evaluates as
+
+PASS
+ing. Use this argument to have it evaluate as failing filters instead for these cases.
+--setFilteredGtToNocall / NA
+Set filtered genotypes to no-call
+If this argument is provided, set filtered genotypes to no-call (./.).
 ```
 **16 - gatkSelectVariants** (-T SelectVariants -selectType SNP -selectType MNP) : generer un vcf ne contenant que les vrais SNP et les MNP (multi nucleotide polymorphisms) (https://software.broadinstitute.org/gatk/documentation/tooldocs/3.8-0/org_broadinstitute_gatk_tools_walkers_variantutils_SelectVariants.php)
+
+-for more, see the tool page (https://software.broadinstitute.org/gatk/documentation/tooldocs/3.8-0/org_broadinstitute_gatk_tools_walkers_filters_VariantFiltration.php#--setFilteredGtToNocall)
 ```
 Cmd : 
 optionals params : 
