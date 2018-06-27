@@ -850,25 +850,262 @@ Dans toute la suite, GATK 3.3 est utlisé.
 # 8-1-RealignerTargetCreator
 cherchons les intervalles nécessitant un realignement
 ```
+voici la commande utilisée pour picardtools un outil utilisant lancé avec java, sinspirer de cela pour lancer celle de gatk RTC :
 /usr/bin/java -Xmx12g -jar /usr/local/picard-tools-2.5.0/picard.jar SortSam VALIDATION_STRINGENCY=SILENT CREATE_INDEX=TRUE SORT_ORDER=coordinate INPUT=../test5_sview_pp_nodup/AX227_vsMSU7_bwamem_pp_nodup.bam OUTPUT=./AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.bam
-
-/usr/bin/java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T RealignerTargetCreator 
-
-dernier essai : /usr/bin/java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T RealignerTargetCreator -R ../REFERENCE/MSU7.fa -I ../test6_sortsam/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.bam -o ./AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.intervals
-
-marche pas, erreurs, resoudre! 
+on deduit la commande suivante pour gatk-RTC:
+/usr/bin/java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T RealignerTargetCreator -R ../test8_0_REFERENCE_with_faidx/MSU7.fa -I ../test6_sortsam/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.bam -o ./AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.intervals
 ```
-Pour vérifier les options d'un outil, faire : 
+NB1 : le message important dans les erreurs avec gatk est en fin de la stderror.
+NB2 : Pour vérifier les options d'un outil, faire : 
 /usr/bin/java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T RealignerTargetCreator --help
+NB3 : le repertoire test8_0_REFERENCE_with_faidx contient 3 fichiers nécessaire (la reference .fa, son index .fai et un .dict et ils doivent avoir tous les 3 le meme prefixe tel que [abc.fa abc.fa.fa abc.dict]). Explication ici (https://gatkforums.broadinstitute.org/gatk/discussion/1601/how-can-i-prepare-a-fasta-file-to-use-as-reference). cette prépration de la référence est pour la suite prévu dans une partie 8-0-Préparation référence
+ NB4 : cette erreur peut être rencontrée : `ERROR MESSAGE: SAM/BAM file SAMFileReader [your_bam_file] appears to be using the wrong encoding for quality scores: we encountered an extremely high quality score`. il s'agit alors du fait que la qualité des bases sont encodés dans l'ancien encodage qui est déprécié et que certains outils prennent mais que cela risque d'offset leurs calculs alors ils le signalent. L format de qualité reconnu par la specification SAM est Q0 == ASCII 33, c'est il y'a un ajout de 31 sur ce que les valeurs doivent actuellement etre. Les outils doivent soustraire alors juste 31 de chaque qualité de base et calculer avec cela. 
+Pour cela il faut ajouter le flag `--fix_misencoded_quality_scores (-fixMisencodedQuals)` geeralement. l'exception est quand on doit ajouter `-allowPotentiallyMisencodedQuals`pour l'etape "PrintReads" de base recalibration (BaseRecalibrator sera fait avec "--fix_misencoded_quality_scores (-fixMisencodedQuals)")
+les liens suivants sont interessants pour la question : 
+(https://gatkforums.broadinstitute.org/gatk/discussion/1991/version-highlights-for-gatk-version-2-3), (https://gatkforums.broadinstitute.org/gatk/discussion/2500/depthofcoverage-producing-extremely-high-quality-score-error), (https://gatkforums.broadinstitute.org/gatk/discussion/2335/realignment-with-high-base-qualities)
+- Pour les score de qualité des bases, il existe 4 encodages : 
+--If the quality scores contain characters in the range ASCII 33 - 58 -> can only be Sanger
+--If FastQ file is known to be from an Illumina/Solexa platform **AND** the quality scores contain characters in the range ASCII 59 - 63 -> can only be Solexa/Illumina 1.0 (can be very good score of sanger )
+--If ASCII characters 64 or 65 are used in quality scores -> cannot be Illumina 1.5+
+(see whole discussin on the subject here https://www.biostars.org/p/911/)
+- cette image sur (https://wiki.bits.vib.be/index.php/Identify_the_Phred_scale_of_quality_scores_used_in_fastQ) resume ls diffrences entr encodages
 
-
+la commande finalement fonctionnant est donc : 
+```
+/usr/bin/java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T RealignerTargetCreator -R ../test8_0_REFERENCE_with_faidx/MSU7.fa -I ../test6_sortsam/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.bam -o ./AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.intervals -fixMisencodedQuals
+```
+le stdout montre ce qui suit et un fichier .intervals (chaque ligne est ChrX:posA/posA-posB) est produit: 
+```
+INFO  11:15:32,005 HelpFormatter - -------------------------------------------------------------------------------- 
+INFO  11:15:32,007 HelpFormatter - The Genome Analysis Toolkit (GATK) v3.3-0-g37228af, Compiled 2014/10/24 01:07:22 
+INFO  11:15:32,007 HelpFormatter - Copyright (c) 2010 The Broad Institute 
+INFO  11:15:32,008 HelpFormatter - For support and documentation go to http://www.broadinstitute.org/gatk 
+INFO  11:15:32,011 HelpFormatter - Program Args: -T RealignerTargetCreator -R ../test8_0_REFERENCE_with_faidx/MSU7.fa -I ../test6_sortsam/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.bam -o ./AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.intervals -fixMisencodedQuals 
+INFO  11:15:32,017 HelpFormatter - Executing as adiouf@node19.alineos.net on Linux 3.10.0-693.11.6.el7.x86_64 amd64; OpenJDK 64-Bit Server VM 1.8.0_65-b17. 
+INFO  11:15:32,017 HelpFormatter - Date/Time: 2018/06/27 11:15:32 
+INFO  11:15:32,017 HelpFormatter - -------------------------------------------------------------------------------- 
+INFO  11:15:32,017 HelpFormatter - -------------------------------------------------------------------------------- 
+INFO  11:15:32,063 GenomeAnalysisEngine - Strictness is SILENT 
+INFO  11:15:32,140 GenomeAnalysisEngine - Downsampling Settings: Method: BY_SAMPLE, Target Coverage: 1000 
+INFO  11:15:32,146 SAMDataSource$SAMReaders - Initializing SAMRecords in serial 
+INFO  11:15:32,157 SAMDataSource$SAMReaders - Done initializing BAM readers: total time 0.01 
+INFO  11:15:32,223 GenomeAnalysisEngine - Preparing for traversal over 1 BAM files 
+INFO  11:15:32,310 GenomeAnalysisEngine - Done preparing for traversal 
+INFO  11:15:32,311 ProgressMeter - [INITIALIZATION COMPLETE; STARTING PROCESSING] 
+INFO  11:15:32,311 ProgressMeter -                 | processed |    time |    per 1M |           |   total | remaining 
+INFO  11:15:32,311 ProgressMeter -        Location |     sites | elapsed |     sites | completed | runtime |   runtime 
+INFO  11:16:02,315 ProgressMeter -    Chr2:5301633   4.8562955E7    30.0 s       0.0 s       12.9%     3.9 m       3.4 m 
+INFO  11:16:32,317 ProgressMeter -   Chr3:18995357   9.8197229E7    60.0 s       0.0 s       26.2%     3.8 m       2.8 m 
+INFO  11:17:02,318 ProgressMeter -    Chr5:5760985   1.5687547E8    90.0 s       0.0 s       41.8%     3.6 m       2.1 m 
+INFO  11:17:32,321 ProgressMeter -   Chr6:23215145   2.04282864E8   120.0 s       0.0 s       54.5%     3.7 m     100.0 s 
+INFO  11:18:02,325 ProgressMeter -    Chr8:8407193   2.5043452E8     2.5 m       0.0 s       66.8%     3.7 m      74.0 s 
+INFO  11:18:32,328 ProgressMeter -  Chr10:17352357   3.10835926E8     3.0 m       0.0 s       82.9%     3.6 m      37.0 s 
+INFO  11:19:02,331 ProgressMeter -  Chr12:23517641   3.69224703E8     3.5 m       0.0 s       98.4%     3.6 m       3.0 s 
+INFO  11:19:06,913 ProgressMeter -            done   3.75096285E8     3.6 m       0.0 s      100.0%     3.6 m       0.0 s 
+INFO  11:19:06,913 ProgressMeter - Total runtime 214.60 secs, 3.58 min, 0.06 hours 
+INFO  11:19:06,916 MicroScheduler - 1162672 reads were filtered out during the traversal out of approximately 5573073 total reads (20.86%) 
+INFO  11:19:06,917 MicroScheduler -   -> 0 reads (0.00% of total) failing BadCigarFilter 
+INFO  11:19:06,917 MicroScheduler -   -> 406 reads (0.01% of total) failing BadMateFilter 
+INFO  11:19:06,917 MicroScheduler -   -> 0 reads (0.00% of total) failing DuplicateReadFilter 
+INFO  11:19:06,917 MicroScheduler -   -> 0 reads (0.00% of total) failing FailsVendorQualityCheckFilter 
+INFO  11:19:06,918 MicroScheduler -   -> 0 reads (0.00% of total) failing MalformedReadFilter 
+INFO  11:19:06,918 MicroScheduler -   -> 0 reads (0.00% of total) failing MappingQualityUnavailableFilter 
+INFO  11:19:06,918 MicroScheduler -   -> 1160521 reads (20.82% of total) failing MappingQualityZeroFilter 
+INFO  11:19:06,918 MicroScheduler -   -> 1745 reads (0.03% of total) failing NotPrimaryAlignmentFilter 
+INFO  11:19:06,918 MicroScheduler -   -> 0 reads (0.00% of total) failing Platform454Filter 
+INFO  11:19:06,919 MicroScheduler -   -> 0 reads (0.00% of total) failing UnmappedReadFilter 
+WARN  11:19:07,797 RestStorageService - Error Response: PUT '/CLi6J7GSFzGxBVGmy2CgJAG2VPFqQKr8.report.xml.gz' -- ResponseCode: 403, ResponseStatus: Forbidden, Request Headers: [Content-Length: 418, x-amz-meta-md5-hash: ca58fe2a019147bac1f6cd092117d90f, Content-Type: application/octet-stream, Content-MD5: ylj+KgGRR7rB9s0JIRfZDw==, Date: Wed, 27 Jun 2018 09:19:07 GMT, Authorization: AWS AKIAI22FBBJ37D5X62OQ:UVs6qjqcTClIHBXZLYroQKqxpIE=, User-Agent: JetS3t/0.8.1 (Linux/3.10.0-693.11.6.el7.x86_64; amd64; fr; JVM 1.8.0_65), Host: broad.gsa.gatk.run.reports.s3.amazonaws.com, Expect: 100-continue], Response Headers: [x-amz-request-id: 178398585A400B3B, x-amz-id-2: LG0wfDsoWi/xgAbVs+XYhMVYd0dYj/WvROOOYGfQSvIKiptL9Q0V9jsLxntql569T7CGtXh1Uoc=, Content-Type: application/xml, Transfer-Encoding: chunked, Date: Wed, 27 Jun 2018 10:17:59 GMT, Connection: close, Server: AmazonS3] 
+WARN  11:19:08,539 HttpMethodBase - Cookie rejected: "$Version="1"; aws-priv="eyJ2IjoxLCJldSI6MSwic3QiOjB9"; $Path="/"; $Domain=".aws.amazon.com"". Illegal domain attribute ".aws.amazon.com". Domain of origin: "aws.amazon.com" 
+WARN  11:19:08,542 RestStorageService - Adjusted time offset in response to RequestTimeTooSkewed error. Local machine and S3 server disagree on the time by approximately 3531 seconds. Retrying connection. 
+INFO  11:19:09,088 GATKRunReport - Uploaded run statistics report to AWS S3
+```
 # 8-2-IndealRealigner
-Relignons maintenant
+Realignons maintenant
+/usr/bin/java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T RealignerTargetCreator -R ../test8_0_REFERENCE_with_faidx/MSU7.fa -I ../test6_sortsam/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.bam -o ./AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.intervals -fixMisencodedQuals
+```
+java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T IndelRealigner -R ../test8_0_REFERENCE_with_faidx/MSU7.fa -I ../test6_sortsam/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.bam -targetIntervals ../test8_1_RealignerTargetCreator/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.intervals -o ./AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realigned.bam -fixMisencodedQuals
+```
+- la commande a été allégée (/usr/bin/java devient java)
+- se rappeller que l'index du bam est important ici car il est parcouru
+- La sortie est un bam contenant les alignments rectifiés et son index .bai
+- le stdout est : 
+```
+INFO  11:48:18,648 HelpFormatter - -------------------------------------------------------------------------------- 
+INFO  11:48:18,650 HelpFormatter - The Genome Analysis Toolkit (GATK) v3.3-0-g37228af, Compiled 2014/10/24 01:07:22 
+INFO  11:48:18,650 HelpFormatter - Copyright (c) 2010 The Broad Institute 
+INFO  11:48:18,650 HelpFormatter - For support and documentation go to http://www.broadinstitute.org/gatk 
+INFO  11:48:18,654 HelpFormatter - Program Args: -T IndelRealigner -R ../test8_0_REFERENCE_with_faidx/MSU7.fa -I ../test6_sortsam/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.bam -targetIntervals ../test8_1_RealignerTargetCreator/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.intervals -o ./AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realigned.bam -fixMisencodedQuals 
+INFO  11:48:18,663 HelpFormatter - Executing as adiouf@node19.alineos.net on Linux 3.10.0-693.11.6.el7.x86_64 amd64; OpenJDK 64-Bit Server VM 1.8.0_65-b17. 
+INFO  11:48:18,663 HelpFormatter - Date/Time: 2018/06/27 11:48:18 
+INFO  11:48:18,663 HelpFormatter - -------------------------------------------------------------------------------- 
+INFO  11:48:18,664 HelpFormatter - -------------------------------------------------------------------------------- 
+INFO  11:48:18,823 GenomeAnalysisEngine - Strictness is SILENT 
+INFO  11:48:18,900 GenomeAnalysisEngine - Downsampling Settings: No downsampling 
+INFO  11:48:18,911 SAMDataSource$SAMReaders - Initializing SAMRecords in serial 
+INFO  11:48:18,923 SAMDataSource$SAMReaders - Done initializing BAM readers: total time 0.01 
+INFO  11:48:19,005 GenomeAnalysisEngine - Preparing for traversal over 1 BAM files 
+INFO  11:48:19,010 GenomeAnalysisEngine - Done preparing for traversal 
+INFO  11:48:19,011 ProgressMeter - [INITIALIZATION COMPLETE; STARTING PROCESSING] 
+INFO  11:48:19,011 ProgressMeter -                 | processed |    time |    per 1M |           |   total | remaining 
+INFO  11:48:19,011 ProgressMeter -        Location |     reads | elapsed |     reads | completed | runtime |   runtime 
+INFO  11:48:19,258 ReadShardBalancer$1 - Loading BAM index data 
+INFO  11:48:19,259 ReadShardBalancer$1 - Done loading BAM index data 
+INFO  11:48:49,232 ProgressMeter -   Chr3:20153069   1323612.0    30.0 s      22.0 s       26.5%   113.0 s      83.0 s 
+INFO  11:49:19,234 ProgressMeter -   Chr6:30199454   3046364.0    60.0 s      19.0 s       56.3%   106.0 s      46.0 s 
+INFO  11:49:49,235 ProgressMeter -   Chr11:2246958   4664477.0    90.0 s      19.0 s       85.0%   105.0 s      15.0 s 
+INFO  11:50:05,165 ProgressMeter -            done   5550596.0   106.0 s      19.0 s      100.0%   106.0 s       0.0 s 
+INFO  11:50:05,169 ProgressMeter - Total runtime 106.16 secs, 1.77 min, 0.03 hours 
+INFO  11:50:05,173 MicroScheduler - 0 reads were filtered out during the traversal out of approximately 5550596 total reads (0.00%) 
+INFO  11:50:05,173 MicroScheduler -   -> 0 reads (0.00% of total) failing MalformedReadFilter 
+WARN  11:50:06,478 RestStorageService - Error Response: PUT '/9PBNINWa0fvLMZBWHCG5o3XeDjbsF5fD.report.xml.gz' -- ResponseCode: 403, ResponseStatus: Forbidden, Request Headers: [Content-Length: 413, x-amz-meta-md5-hash: b112180d4b42250c70a41841dd105fb3, Content-Type: application/octet-stream, Content-MD5: sRIYDUtCJQxwpBhB3RBfsw==, Date: Wed, 27 Jun 2018 09:50:05 GMT, Authorization: AWS AKIAI22FBBJ37D5X62OQ:goSgEKXZ2PbB6Y59Js5nNP77eEE=, User-Agent: JetS3t/0.8.1 (Linux/3.10.0-693.11.6.el7.x86_64; amd64; fr; JVM 1.8.0_65), Host: broad.gsa.gatk.run.reports.s3.amazonaws.com, Expect: 100-continue], Response Headers: [x-amz-request-id: E4CB663BBC5693B5, x-amz-id-2: dzDVWBIHQqk1b85YzgaQH5eWzKUzYqPZLaPTRaSL+XpYWkstKTRXtiFsetTm9jCwJqNML5ruPwE=, Content-Type: application/xml, Transfer-Encoding: chunked, Date: Wed, 27 Jun 2018 10:48:57 GMT, Connection: close, Server: AmazonS3] 
+WARN  11:50:07,227 HttpMethodBase - Cookie rejected: "$Version="1"; aws-priv="eyJ2IjoxLCJldSI6MSwic3QiOjB9"; $Path="/"; $Domain=".aws.amazon.com"". Illegal domain attribute ".aws.amazon.com". Domain of origin: "aws.amazon.com" 
+WARN  11:50:07,233 RestStorageService - Adjusted time offset in response to RequestTimeTooSkewed error. Local machine and S3 server disagree on the time by approximately 3530 seconds. Retrying connection. 
+INFO  11:50:07,933 GATKRunReport - Uploaded run statistics report to AWS S3 
+[adiouf@node19 test8_2_IndelRealigner]$ ls
+AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realigned.bai  AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realigned.bam
+[adiouf@node19 test8_2_IndelRealigner]$ 
+```
+Une certaine idée serait de générer un flagstat ici dans une partie 8-2-1-stats sur bam realigné. on passde dessus pour le moment car quoi que puisse etre le resultat on va travailler avec le contenu du bam realigné et ce serait juste pour voir ce qui a changé globalement dans les nombres.
+
+# 8-3-BaseRecalibrator
+Reestimer les scores de qualité d'alignement des bases
+la commande précédente etait (pour rectifier depuis celle-ci et avoir la nouvelle) : 
+java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T IndelRealigner -R ../test8_0_REFERENCE_with_faidx/MSU7.fa -I ../test6_sortsam/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.bam -targetIntervals ../test8_1_RealignerTargetCreator/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.intervals -o ./AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realigned.bam -fixMisencodedQuals
+on a : 
+```
+java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T BaseRecalibrator -R ../test8_0_REFERENCE_with_faidx/MSU7.fa -I ../test8_2_IndelRealigner/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realigned.bam -o ./AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realignedbam_recaldata.table -fixMisencodedQuals
+
+on a l'erreur suivante : 
+##### ERROR MESSAGE: Invalid command line: This calculation is critically dependent on being able to skip over known variant sites. Please provide a VCF file containing known sites of genetic variation.
+```
+Le problème est ici qu'il nous faut produire un vcf avec quelques variants pour que la commande fonctionne. lancer un 1er calling et utiliser son vcf resultat est une solution. il faudra alors lancer ce 1er calling directement sans recalibrer la qualité de base calling. Dans Toggle ceci est fait (car cet recalibration est sautée parce que celà n'apporte pas beaucoup vu le temps que cla prnd).
+
+Exemple de configuration utilisé par Togglepour le snp calling sur du paired end data 
+```
+#This config file is a very complete one, going from pair-end FASTQ files to a cleaned VCF, and cleaning intermediate data
+
+$order
+1=fastqc
+2=cutadapt
+3=bwaAln
+4=bwaSampe
+5=picardToolsSortSam
+6=samtoolsflagstat
+7=samtoolsview
+8=samToolsIndex
+9=gatkRealignerTargetCreator
+10=gatkIndelRealigner
+11=picardToolsMarkDuplicates
+1000=gatkHaplotypeCaller
+1001=gatkVariantFiltration
+1002=gatkSelectVariants
+
+$cleaner
+3
+4
+9
+
+#PUT YOUR OWN SCHEDULER CONFIGURATION HERE
+#Example for SGE
+#$sge
+#-q YOURQUEUE.q
+#-b Y
+
+$cutadapt
+-O=10
+-m=35
+-q=20,20
+--overlap=7
+# Adaptator1 is removed in the forward (-b) and reverse (-B) reads (5' and 3' position)
+-b ADAPTATOR1REVERSE -B ADAPTATOR1REVERSE
+# Same traitement is done for the forward adaptator sequence
+-b ADAPTATOR1FORWARD -B ADAPTATOR1FORWARD
+
+$bwa aln
+-n=5
+
+$bwa sampe
+-a 500
+
+$picardToolsSortSam
+SORT_ORDER=coordinate
+VALIDATION_STRINGENCY=SILENT
+CREATE_INDEX=TRUE
+
+$samToolsView
+-h
+-b
+-f=0x02
+
+$gatkRealignerTargetCreator
+-T=RealignerTargetCreator
+
+$gatkIndelRealigner
+-T=IndelRealigner
+
+$picardToolsMarkDuplicates
+VALIDATION_STRINGENCY=SILENT
+CREATE_INDEX=TRUE
+REMOVE_DUPLICATES=TRUE
+
+$gatkHaplotypeCaller
+-T=HaplotypeCaller
+-rf BadCigar
+
+$gatkVariantFiltration
+-T=VariantFiltration
+--filterName 'FILTER-DP' --filterExpression 'DP<10 || DP>600' --filterName 'LowQual' --filterExpression 'QUAL<30'
+
+$gatkSelectVariants
+-T=SelectVariants
+-selectType=SNP
+```
+
+on peut donc utiliser la detection qu'ils ont faites avec des options pas trop éloignées pour produire notre 1er vcf.
+
+### 8-3-2 variant de Recalibrage qualité : variant filtration
+une des precedentes cmd était (construisons avec celle-ci) :
+java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T BaseRecalibrator -R ../test8_0_REFERENCE_with_faidx/MSU7.fa -I ../test8_2_IndelRealigner/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realigned.bam -o ./AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realignedbam_recaldata.table -fixMisencodedQuals
+ 
+```
+java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T VariantFiltration -R ../test8_0_REFERENCE_with_faidx/MSU7.fa -I ../test8_2_IndelRealigner/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realigned.bam -o ./AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realignedbam_raw_snp_indels.vcf -rf BadCigar
+
+```
+- on ajoute le -rf BadCigar car d'experience sans celui-ci cela bloque. Ceci serait du au fait que sans celui-ci les indels consecutifs sont maintenus dans les données et HC ne les supporte pas.
+Rappel sur BadCigar : This read filter will filter out the following cases:
+
+different length and cigar length
+Hard/Soft clips in the middle of the cigar
+starting with deletions (with or without preceding clips)
+ending in deletions (with or without follow-up clips)
+fully hard or soft clipped
+consecutive indels in the cigar (II, DD, ID or DI)
+
+- L'output de HC est un vcf non filtré
+- le stdout de HC est : 
+```
+A completer
+```
+### 8-3-1 variant de Recalibrage qualité : HC
+la dernière ligne de cmd était (contrusions avec clle-ci) :
+java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T BaseRecalibrator -R ../test8_0_REFERENCE_with_faidx/MSU7.fa -I ../test8_2_IndelRealigner/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realigned.bam -o ./AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realignedbam_recaldata.table -fixMisencodedQuals
+ 
+```
+java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T HaplotypeCaller -R ../test8_0_REFERENCE_with_faidx/MSU7.fa -I ../test8_2_IndelRealigner/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realigned.bam -o ./AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realignedbam_raw_snp_indels.vcf -rf BadCigar 
+
+```
 ```
 K
 ```
-# 8-3-BaseRecalibrator
-Reestimer les scores de qualité d'alignement des bases
+```
+K
+```
+```
+K
+```
+```
+K
+```
 ```
 K
 ```
@@ -877,10 +1114,6 @@ renvoyons les alignements corrigés
 ```
 K
 ```
-```
-K
-```
-
 prochaine commande : 
 ```
 K
