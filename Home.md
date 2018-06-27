@@ -413,6 +413,9 @@ Each CPU thread operates the map cycle independently, but may run into earlier s
 PrintReads is a generic utility tool for manipulating sequencing data in SAM/BAM format. It can dynamically merge the contents of multiple input BAM files, resulting in merged output sorted in coordinate order. It can also optionally filter reads based on various read properties such as read group tags using the `--read_filter/-rf` command line argument (see documentation on read filters for more information).
 
 Note that when PrintReads is used as part of the Base Quality Score Recalibration workflow, it takes the `--BQSR` engine argument, which is listed under Inherited Arguments > CommandLineGATK below.
+--BQSR / -BQSR
+Input covariates table file for on-the-fly base quality score recalibration
+Enables on-the-fly recalibrate of base qualities, intended primarily for use with BaseRecalibrator and PrintReads (see Best Practices workflow documentation). The covariates tables are produced by the BaseRecalibrator tool. Please be aware that you should only run recalibration with the covariates file created on the same input BAM(s) or CRAM(s).
 ```
 Cmd : java -jar GenomeAnalysisTK.jar -T PrintReads -R reference.fa -I sorted_bam.bam -o output.bam 
 optionals params : 
