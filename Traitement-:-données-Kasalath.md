@@ -169,15 +169,158 @@ rsync -arv ../adiouf_div bioinfo-nas.ird.fr:/home/adiouf/
 puis en étant en local dans le miroir de notre dossier /home/adiouf, faire : 
 rsync -arv --exclude=FASTQ-RAW-2MOD --exclude=FASTQ-RAW-MINI adiouf@bioinfo-nas.ird.fr:/home/adiouf/adiouf_div .
 ```
-réessayons le cutadapt : 
+réessayons le cutadapt (placés ds l'output folder): 
 ```
-cutadapt -u 9 -U 9 -b ACACTCTTTCCCTACACGACGCTCTTCCGATCT -B ACACTCTTTCCCTACACGACGCTCTTCCGATCT -O 10 -m 35 -b TCTAGCCTTCTCGCAGCACATCCCTTTCTCACA -B TCTAGCCTTCTCGCAGCACATCCCTTTCTCACA -q 30,30 -o ./test2_cutadapt/AX227_1.cleaned.fastq -p ./test2_cutadapt/AX227_2.cleaned.fastq ./FASTQ-RAW-2MOD/AX227_1.fq.gz ./FASTQ-RAW-2MOD/AX227_2.fq.gz
+cutadapt -u 9 -U 9 -b ACACTCTTTCCCTACACGACGCTCTTCCGATCT -B ACACTCTTTCCCTACACGACGCTCTTCCGATCT -O 10 -m 35 -b TCTAGCCTTCTCGCAGCACATCCCTTTCTCACA -B TCTAGCCTTCTCGCAGCACATCCCTTTCTCACA -q 30,30 -o ./AX227_1.cleaned.fastq -p ./AX227_2.cleaned.fastq ../FASTQ-RAW-2MOD/AX227_1.fq.gz ../FASTQ-RAW-2MOD/AX227_2.fq.gz
 ```
-# et en résultat on a l'analyse qualité qui montre : 
+```
+Trimming 4 adapters with at most 10.0% errors in paired-end mode ...
+Finished in 195.98 s (60 us/read; 1.00 M reads/minute).
 
+=== Summary ===
+
+Total read pairs processed:          3,266,994
+  Read 1 with adapter:                   1,141 (0.0%)
+  Read 2 with adapter:                   1,081 (0.0%)
+Pairs that were too short:                   0 (0.0%)
+Pairs written (passing filters):     3,266,994 (100.0%)
+
+Total basepairs processed:   542,321,004 bp
+  Read 1:   271,160,502 bp
+  Read 2:   271,160,502 bp
+Quality-trimmed:                       0 bp (0.0%)
+  Read 1:             0 bp
+  Read 2:             0 bp
+Total written (filtered):    483,492,795 bp (89.2%)
+  Read 1:   241,746,133 bp
+  Read 2:   241,746,662 bp
+
+=== First read: Adapter 1 ===
+
+Sequence: ACACTCTTTCCCTACACGACGCTCTTCCGATCT; Type: variable 5'/3'; Length: 33; Trimmed: 533 times.
+253 times, it overlapped the 5' end of a read
+280 times, it overlapped the 3' end or was within the read
+
+No. of allowed errors:
+0-9 bp: 0; 10-19 bp: 1; 20-29 bp: 2; 30-33 bp: 3
+
+Overview of removed sequences (5')
+length	count	expect	max.err	error counts
+9	82	12.5	0	0 82
+10	100	3.1	1	4 96
+11	42	0.8	1	0 42
+12	23	0.2	1	1 22
+13	5	0.0	1	0 5
+14	1	0.0	1	0 1
+
+
+Overview of removed sequences (3' or within)
+length	count	expect	max.err	error counts
+9	91	12.5	0	0 91
+10	137	3.1	1	3 134
+11	35	0.8	1	0 35
+12	14	0.2	1	0 14
+13	3	0.0	1	0 3
+
+=== First read: Adapter 2 ===
+
+Sequence: TCTAGCCTTCTCGCAGCACATCCCTTTCTCACA; Type: variable 5'/3'; Length: 33; Trimmed: 608 times.
+333 times, it overlapped the 5' end of a read
+275 times, it overlapped the 3' end or was within the read
+
+No. of allowed errors:
+0-9 bp: 0; 10-19 bp: 1; 20-29 bp: 2; 30-33 bp: 3
+
+Overview of removed sequences (5')
+length	count	expect	max.err	error counts
+9	114	12.5	0	0 114
+10	131	3.1	1	4 127
+11	66	0.8	1	0 66
+12	15	0.2	1	1 14
+13	4	0.0	1	0 4
+14	2	0.0	1	0 2
+15	1	0.0	1	0 1
+
+
+Overview of removed sequences (3' or within)
+length	count	expect	max.err	error counts
+9	88	12.5	0	0 88
+10	116	3.1	1	1 115
+11	55	0.8	1	1 54
+12	15	0.2	1	0 15
+13	1	0.0	1	0 1
+
+=== Second read: Adapter 3 ===
+
+Sequence: ACACTCTTTCCCTACACGACGCTCTTCCGATCT; Type: variable 5'/3'; Length: 33; Trimmed: 468 times.
+216 times, it overlapped the 5' end of a read
+252 times, it overlapped the 3' end or was within the read
+
+No. of allowed errors:
+0-9 bp: 0; 10-19 bp: 1; 20-29 bp: 2; 30-33 bp: 3
+
+Overview of removed sequences (5')
+length	count	expect	max.err	error counts
+9	61	12.5	0	0 61
+10	90	3.1	1	4 86
+11	44	0.8	1	1 43
+12	19	0.2	1	0 19
+13	2	0.0	1	0 2
+
+
+Overview of removed sequences (3' or within)
+length	count	expect	max.err	error counts
+9	84	12.5	0	0 84
+10	105	3.1	1	2 103
+11	43	0.8	1	1 42
+12	12	0.2	1	0 12
+13	3	0.0	1	0 3
+14	3	0.0	1	0 3
+15	1	0.0	1	0 1
+17	1	0.0	1	0 1
+
+=== Second read: Adapter 4 ===
+
+Sequence: TCTAGCCTTCTCGCAGCACATCCCTTTCTCACA; Type: variable 5'/3'; Length: 33; Trimmed: 613 times.
+330 times, it overlapped the 5' end of a read
+283 times, it overlapped the 3' end or was within the read
+
+No. of allowed errors:
+0-9 bp: 0; 10-19 bp: 1; 20-29 bp: 2; 30-33 bp: 3
+
+Overview of removed sequences (5')
+length	count	expect	max.err	error counts
+9	107	12.5	0	0 107
+10	135	3.1	1	6 129
+11	58	0.8	1	1 57
+12	22	0.2	1	0 22
+13	6	0.0	1	0 6
+14	2	0.0	1	0 2
+
+
+Overview of removed sequences (3' or within)
+length	count	expect	max.err	error counts
+9	87	12.5	0	0 87
+10	122	3.1	1	3 119
+11	49	0.8	1	2 47
+12	20	0.2	1	0 20
+13	4	0.0	1	0 4
+16	1	0.0	1	0 1
+
+[adiouf@node19 test2_cutadapt]$ ls
+AX227_1.cleaned.fastq  AX227_2.cleaned.fastq  BX227_1.cleaned.fastq  BX227_2.cleaned.fastq
+```
+# et en résultat on a l'analyse qualité (placés ds l'output folder): 
+```
+fastqc ../test2_cutadapt/AX227_1.cleaned.fastq -o ./
+fastqc ../test2_cutadapt/AX227_2.cleaned.fastq -o ./
+```
+- qui montre : 
 des reads entre 59/60 et 74 b. juste deux warnings (pr sequence gc content et sequence length distribution) et per base sequence content est stable maintenant. 
 - pour le psGCc, c'est normal car il est assez etonnant d'avoir pile ce qu'on a en théorie. 
 - et pour la sld, c'est acceptable car la taille des sequences est ici donnée pour nous informer mais on doit de toute façon utiliser cs sequences quel que soit leur taille. 
+
+
 
 # Alignement : 
 etape 1 : indexer la reference
@@ -792,14 +935,14 @@ et on a comme resultat un  fichier sam après cet affichage :
 A revoir : 
 - le nombre de threads utilisés avec -t 2 (est ce pertinent si l'on a reservé qu'un seul coeur sur le noeud
 - pour travailler sur les memes données pour des SV, refaire le bwamem mais sans l'option -M sinon les régions secondaires des splitreads seront justes des alignements secondaires et non supllémentaires
-- comprendre le stdout de la commade bwamem dans les détails et ce qu'il fait succesivement
+- comprendre le stdout de la commande bwamem dans les détails et ce qu'il fait succesivement
 
 # Post-traitement de l'alignement
 # 5 - restriction des alignement aux alignement necessaires
 on veut faire du snp calling alors les paires de reads proprement alignés sont ce qui est nécessaire. on ne garde que cela et on enlève les duplicats en même temps. on en profite pour avoir deja un bam
 
 ```
-samtools view -b -S -h  -f 0x2 -F 0x400 -o AX227_vsMSU7_bwamem_pp_nodup.bam AX227_vsMSU7_bwamem.sam
+samtools view -b -S -h -f 0x2 -F 0x400 -o AX227_vsMSU7_bwamem_pp_nodup.bam ../test4_2_bwamem/AX227_vsMSU7_bwamem.sam
 ```
 # 6 - ordonner et avoir un index en une fois
 ```
@@ -809,6 +952,10 @@ ne marche pas!
 commande corrigée : 
 ```
 /usr/bin/java -Xmx12g -jar /usr/local/picard-tools-2.5.0/picard.jar SortSam VALIDATION_STRINGENCY=SILENT CREATE_INDEX=TRUE SORT_ORDER=coordinate INPUT=../test5_sview_pp_nodup/AX227_vsMSU7_bwamem_pp_nodup.bam OUTPUT=./AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.bam
+```
+commande re-corrigée (handler java raccourci) : 
+```
+java -Xmx12g -jar /usr/local/picard-tools-2.5.0/picard.jar SortSam VALIDATION_STRINGENCY=SILENT CREATE_INDEX=TRUE SORT_ORDER=coordinate INPUT=../test5_sview_pp_nodup/AX227_vsMSU7_bwamem_pp_nodup.bam OUTPUT=./AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.bam
 ```
 - NB : -Xmx12g donne la taille maximale de memoire disponible pour la JVM. 
 un fichier .bam est ordonné et un index .bai sont produits et voici le stdout : 
@@ -847,12 +994,13 @@ le rapport généré montre :
 - cette partie est faite avec GATK. La version 3.3 est utilisée dans toggle. Si l'on veut tout repeter avec toggle en s'assurant d juste le refaire plus rapidement de manière automatisée sans rien changer dans les output, il faudrait tester avec cette version. 
 - cependant à la date actuelle du 26/06/2018, la dernière version de GA## K est la 4.0. il faudrait plus tard la comparer avec la 3.3 de toggle et savoir sur laquelle rester pour la suite.
 Dans toute la suite, GATK 3.3 est utlisé.
+
 # 8-1-RealignerTargetCreator
 cherchons les intervalles nécessitant un realignement
 ```
-voici la commande utilisée pour picardtools un outil utilisant lancé avec java, sinspirer de cela pour lancer celle de gatk RTC :
+- voici la commande utilisée pour picardtools un outil utilisant lancé avec java, sinspirer de cela pour lancer celle de gatk RTC :
 /usr/bin/java -Xmx12g -jar /usr/local/picard-tools-2.5.0/picard.jar SortSam VALIDATION_STRINGENCY=SILENT CREATE_INDEX=TRUE SORT_ORDER=coordinate INPUT=../test5_sview_pp_nodup/AX227_vsMSU7_bwamem_pp_nodup.bam OUTPUT=./AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.bam
-on deduit la commande suivante pour gatk-RTC:
+- on deduit la commande suivante pour gatk-RTC:
 /usr/bin/java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T RealignerTargetCreator -R ../test8_0_REFERENCE_with_faidx/MSU7.fa -I ../test6_sortsam/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.bam -o ./AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.intervals
 ```
 NB1 : le message important dans les erreurs avec gatk est en fin de la stderror.
@@ -880,9 +1028,9 @@ This flag tells GATK to ignore warnings when encountering base qualities that ar
 Use the base quality scores from the OQ tag
 This flag tells GATK to use the original base qualities (that were in the data before BQSR/recalibration) which are stored in the OQ tag, if they are present, rather than use the post-recalibration quality scores. If no OQ tag is present for a read, the standard qual score will be used.
 
-la commande finalement fonctionnant est donc : 
+la commande finalement fonctionnant est donc (handler java raccourci aussi): 
 ```
-/usr/bin/java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T RealignerTargetCreator -R ../test8_0_REFERENCE_with_faidx/MSU7.fa -I ../test6_sortsam/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.bam -o ./AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.intervals -fixMisencodedQuals
+java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T RealignerTargetCreator -R ../test8_0_REFERENCE_with_faidx/MSU7.fa -I ../test6_sortsam/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.bam -o ./AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.intervals -fixMisencodedQuals
 ```
 le stdout montre ce qui suit et un fichier .intervals (chaque ligne est ChrX:posA/posA-posB) est produit: 
 ```
@@ -930,7 +1078,8 @@ WARN  11:19:08,542 RestStorageService - Adjusted time offset in response to Requ
 INFO  11:19:09,088 GATKRunReport - Uploaded run statistics report to AWS S3
 ```
 # 8-2-IndealRealigner
-Realignons maintenant
+Realignons maintenant 
+commande à rectifier : 
 /usr/bin/java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T RealignerTargetCreator -R ../test8_0_REFERENCE_with_faidx/MSU7.fa -I ../test6_sortsam/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.bam -o ./AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.intervals -fixMisencodedQuals
 ```
 java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T IndelRealigner -R ../test8_0_REFERENCE_with_faidx/MSU7.fa -I ../test6_sortsam/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.bam -targetIntervals ../test8_1_RealignerTargetCreator/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.intervals -o ./AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realigned.bam -fixMisencodedQuals
@@ -990,7 +1139,7 @@ on a l'erreur suivante :
 ```
 Le problème est ici qu'il nous faut produire un vcf avec quelques variants pour que la commande fonctionne. lancer un 1er calling et utiliser son vcf resultat est une solution. il faudra alors lancer ce 1er calling directement sans recalibrer la qualité de base calling. Dans Toggle ceci est fait (car cet recalibration est sautée parce que celà n'apporte pas beaucoup vu le temps que cla prnd).
 
-Exemple de configuration utilisé par Togglepour le snp calling sur du paired end data 
+Exemple de configuration utilisé par Toggle pour le snp calling sur du paired end data 
 ```
 #This config file is a very complete one, going from pair-end FASTQ files to a cleaned VCF, and cleaning intermediate data
 
@@ -1840,3 +1989,9 @@ prochaine commande :
 ```
 K
 ```
+- Evaluer la profondeur et l'uiliser pour filtrer les résukats du calling : 
+http://www.gettinggeneticsdone.com/2014/03/visualize-coverage-exome-targeted-ngs-bedtools.html
+
+# Commentaires sur le format vcf 
+les Phred-scaled quality scores : 
+GATK | Doc #4260 | Phred-scaled Quality Scores (https://software.broadinstitute.org/gatk/documentation/article.php?id=4260)
