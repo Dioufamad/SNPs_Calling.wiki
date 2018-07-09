@@ -1137,7 +1137,25 @@ java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T BaseRecalibrator -
 on a l'erreur suivante : 
 ##### ERROR MESSAGE: Invalid command line: This calculation is critically dependent on being able to skip over known variant sites. Please provide a VCF file containing known sites of genetic variation.
 ```
-Le problème est ici qu'il nous faut produire un vcf avec quelques variants pour que la commande fonctionne. lancer un 1er calling et utiliser son vcf resultat est une solution. il faudra alors lancer ce 1er calling directement sans recalibrer la qualité de base calling. Dans Toggle ceci est fait (car cet recalibration est sautée parce que celà n'apporte pas beaucoup vu le temps que cla prnd).
+Le problème est ici qu'il nous faut produire un vcf avec quelques variants pour que la commande fonctionne. 
+
+When working with a non-model organism for which little or no known variant information is available the GATK developers recommend that you "bootstrap" your own list of known variants following this procedure:
+```
+Quote:
+I'm working on a genome that doesn't really have a good SNP database yet. I'm wondering if it still makes sense to run base quality score recalibration without known SNPs.
+
+The base quality score recalibrator treats every reference mismatch as indicative of machine error. True polymorphisms are legitimate mismatches to the reference and shouldn't be counted against the quality of a base. We use a database of known polymorphisms to skip over most polymorphic sites. Unfortunately without this information the data becomes almost completely unusable since the quality of the bases will be inferred to be much much lower than it actually is as a result of the reference-mismatching SNP sites.
+
+However, all is not lost if you are willing to experiment a bit. You can bootstrap a database of known SNPs. Here's how it works:
+
+• First do an initial round of SNP calling on your original, unrecalibrated data.
+
+• Then take the SNPs that you have the highest confidence in and use that set as the database of known SNPs by feeding it as a VCF file to the base quality score recalibrator.
+
+• Finally, do a real round of SNP calling with the recalibrated data. These steps could be repeated several times until convergence.
+lancer un 1er calling et utiliser son vcf resultat est une solution. il faudra alors lancer ce 1er calling directement sans recalibrer la qualité de base calling. Dans Toggle ceci est fait (car cette recalibration est sautée parce que celà n'apporte pas beaucoup vu le temps que cla prnd) (faire une comparaison avec et sans recalibration après pour voir).
+```
+(http://seqanswers.com/forums/showthread.php?t=44765)
 
 Exemple de configuration utilisé par Toggle pour le snp calling sur du paired end data 
 ```
@@ -1995,3 +2013,10 @@ http://www.gettinggeneticsdone.com/2014/03/visualize-coverage-exome-targeted-ngs
 # Commentaires sur le format vcf 
 les Phred-scaled quality scores : 
 GATK | Doc #4260 | Phred-scaled Quality Scores (https://software.broadinstitute.org/gatk/documentation/article.php?id=4260)
+
+# Méthodes de représentation
+## Circos plots
+- The genome is a large structure with localized regions of interest, frequently separated by large oceans of uninteresting sequence. To help visualize data in this context, Circos can create images with variable axis scaling, permitting local magnification of genomic regions to be controlled without cropping. Scale smoothing ensures that the magnification level changes smoothly. In combination with axis breaks and custom ideogram order, the final image can be easily tuned to offer the clearest illustration of your data.
+http://circos.ca/intro/genomic_data/img/circos-conde-nast-large.png
+- The graphic shows the human genome annotated with data related to genes implicated in disease, regions of variation found in various populations, and regions of similarity between chromosomes.
+
