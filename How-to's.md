@@ -18,4 +18,18 @@ do a qrsh -l hostname=nodeX or ssh nodeX in the master
 du -bsh * (files and folders)
 du -ah (files and the total)
 
+# Package Circos plots in R
+- https://cran.r-project.org/web/packages/RCircos/index.html
+# Hive Plots 
+http://www.hiveplot.com/ (3 way comparison)
+- CircosVCF website : 
+http://legolas.ariel.ac.il/~tools/CircosVCF/
+- http://www.ariel.ac.il/research/fbl/software (readme)
+
+# documentation website circosplots : 
+http://www.ariel.ac.il/research/fbl/software
+- circos tabe viewer website : 
+http://mkweb.bcgsc.ca/tableviewer/
+- ways to do a circos plot : 
+https://medium.com/@Marianattestad/a-treatise-on-making-circos-plots-from-genomic-data-7ff496849e0
 - 
