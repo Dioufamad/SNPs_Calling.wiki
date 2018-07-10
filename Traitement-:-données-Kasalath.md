@@ -1084,6 +1084,7 @@ commande à rectifier :
 ```
 java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T IndelRealigner -R ../test8_0_REFERENCE_with_faidx/MSU7.fa -I ../test6_sortsam/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.bam -targetIntervals ../test8_1_RealignerTargetCreator/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.intervals -o ./AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realigned.bam -fixMisencodedQuals
 ```
+NB : on reconnait que si cette commande fonctionne tout vcf dans la sortie ne contient plus une information sur des indels valable et que les infos sur les indels seront à éliminer
 - la commande a été allégée (/usr/bin/java devient java)
 - se rappeller que l'index du bam est important ici car il est parcouru
 - La sortie est un bam contenant les alignments rectifiés et son index .bai
@@ -2007,16 +2008,36 @@ prochaine commande :
 ```
 K
 ```
+# How to evaluate the coverage to know how to restrict at a high quality of bases : (http://www.gettinggeneticsdone.com/2014/03/visualize-coverage-exome-targeted-ngs-bedtools.html)
 - Evaluer la profondeur et l'uiliser pour filtrer les résukats du calling : 
 http://www.gettinggeneticsdone.com/2014/03/visualize-coverage-exome-targeted-ngs-bedtools.html
 
 # Commentaires sur le format vcf 
-les Phred-scaled quality scores : 
+- les Phred-scaled quality scores : 
 GATK | Doc #4260 | Phred-scaled Quality Scores (https://software.broadinstitute.org/gatk/documentation/article.php?id=4260)
+- le format gGVCF vs VCF : 
+(https://gatkforums.broadinstitute.org/gatk/discussion/4017/what-is-a-gvcf-and-how-is-it-different-from-a-regular-vcf) : 
+* les gVCF sont des VCF qui rapportent l'information liée à chaque position de la région séquencée et étudiée (intervalle d'intéret) et cela que cette position soit variante ou pas. Ils sont similaires au VCF obtenu en utilisant l'option `--output_mode EMIT_ALL_SITES` De UnifiedGenotyper sauf qu'on utilisera HC pour les avoir. Ils sont utilisés pour les analyses de cohortes. 2 types de gVCF can be obtained with HC : 
+* With BP_RESOLUTION, you get a gVCF with an individual record at every site: either a variant record, or a non-variant record. 
+* With GVCF, you get a gVCF with individual variant records for variant sites, but the non-variant sites are grouped together into non-variant block records that represent intervals of sites for which the genotype quality (GQ) is within a certain range or band. The GQ ranges are defined in the ##GVCFBlock line of the gVCF header. The purpose of the blocks (also called banding) is to keep file size down, and there is no downside for the downstream analysis, so we do recommend using the -GVCF option.
+- use this workflow for cohort analysis : the principle is to analyse every bams of a sample until gvcf is obtained, join all sammple's bam and obtain one bam that you filter
+https://software.broadinstitute.org/gatk/documentation/article.php?id=3893
+
 
 # Méthodes de représentation
+## Variant normalisation and comparison
+vtnormalise and vcfeval in RTG tools
+- vt : (https://github.com/atks/vt) et its wiki (https://genome.sph.umich.edu/wiki/Vt) 
+pour : 
+*normaliser : voir les regles ici (https://genome.sph.umich.edu/wiki/Variant_Normalization)
+*faire des calculs et tracés de diagramm de Venn (à voir)
+- comparer vaec RTG tools (https://github.com/RealTimeGenomics/rtg-tools) : 
+*
+*
 ## Circos plots
 - The genome is a large structure with localized regions of interest, frequently separated by large oceans of uninteresting sequence. To help visualize data in this context, Circos can create images with variable axis scaling, permitting local magnification of genomic regions to be controlled without cropping. Scale smoothing ensures that the magnification level changes smoothly. In combination with axis breaks and custom ideogram order, the final image can be easily tuned to offer the clearest illustration of your data.
 http://circos.ca/intro/genomic_data/img/circos-conde-nast-large.png
 - The graphic shows the human genome annotated with data related to genes implicated in disease, regions of variation found in various populations, and regions of similarity between chromosomes.
 
+# Améliorations du pipeline 
+- un pipeline éliminant les SNP proches car penant qu'ils sont issus de recombinaison...not understood and feared to be old resultats now outdated. to review it. (http://userweb.eng.gla.ac.uk/cosmika.goswami/snp_calling/SNPCalling.html)
