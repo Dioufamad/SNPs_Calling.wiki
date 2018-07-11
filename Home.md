@@ -556,21 +556,23 @@ Cmd :
 optionals params : 
 ```
 
-** Posibilité d'amélioration du pipeline** : 
+# Posibilité d'amélioration du pipeline : 
 
-- voir si pour chaque soft il y'a mieux actuellement
-- SNP calling in the 1000 Genomes Project : 
+## voir si pour chaque soft il y'a mieux actuellement
+## s'inspirer du SNP calling in the 1000 Genomes Project 
 
 Over the course of the 1000 Genomes Project, how variants were called from the samples changed quite dramatically. Two clear lessons from the project were, when considering low coverage data, calling from multiple samples at once produces more, higher quality variants and considering the sites discovered from multiple algorithms improved the discovery rate and accuracy of discovery. Many different programs and strategies were developed over the duration of the project. The publications referred to at the top of this page are the best place to get a description of what programs were used and how the 1000 Genomes variant calling pipeline was run (http://www.internationalgenome.org/analysis)
 
-- Conseils de filtering du calling : https://www.researchgate.net/post/What_are_the_essential_SNP_filtering_criteria_one_should_follow_before_performing_GWAS_analysis
+## Conseils de filtering du calling https://www.researchgate.net/post/What_are_the_essential_SNP_filtering_criteria_one_should_follow_before_performing_GWAS_analysis
+
+## 
 
 
 # Notes
-GATK : Genome Analysis Toolkit
+- GATK : Genome Analysis Toolkit
 
 # Conclusion 
-Les softs utilisés pour un pipeline de detection de SNP sont nombreux et changent très rapidement. L'important est de surtout comprendre les différences entre algorithmes. Ceci permet de customiser un pipeline déja créé selon le but de l'analyse, la taille de nos reads après nettoyage, et le couple (taille de nos données, plateform de calcul disponile).
+Les softs utilisés pour un pipeline de detection de SNP sont nombreux et changent très rapidement. L'important est de surtout comprendre les différences entre algorithmes. Ceci permet de customiser un pipeline déja créé selon le but de l'analyse, la taille de nos reads après nettoyage, et le couple (taille de nos données, puissance disponible sur la plateform de calcul utilisée).
  
 # Bibliographie : 
 (1) Li H, Durbin R. Fast and accurate short read alignment with Burrows- Wheeler transform. Bioinformatics 2009;25(14):1754–60.
