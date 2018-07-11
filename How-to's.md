@@ -32,4 +32,8 @@ http://www.ariel.ac.il/research/fbl/software
 http://mkweb.bcgsc.ca/tableviewer/
 - ways to do a circos plot : 
 https://medium.com/@Marianattestad/a-treatise-on-making-circos-plots-from-genomic-data-7ff496849e0
-- 
+- pages inside pages in gitwiki : 
+However the MediaWiki syntax
+[[Link Text|WikiPage]]
+works for me, even for Markdown wiki pages.
+test : [[pour aller vers le home|Home]]
