@@ -218,7 +218,7 @@ Pour le 1er vcf, on propose :
 
 cete dettection est assez proche de la notre en donnant des indices pour finir restant assez concis sur les filtres et selection de variants. on peut donc utiliser la detection qu'ils ont faites avec des options pas trop éloignées pour produire notre 1er vcf.
 
-### 8-3-1 variants de Recalibrage qualité : HC
+### 8-3-1 Bootstrap d'un vcf de variants connus : HC
  
 ```
 java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T HaplotypeCaller -R ../test8_0_REFERENCE_with_faidx/MSU7.fa -I ../test8_2_IndelRealigner/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realigned.bam -o ./AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realignedbam_raw_snp_indels.vcf -rf BadCigar 
@@ -226,18 +226,19 @@ java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T HaplotypeCaller -R
 ```
 - on ajoute le -rf BadCigar car d'experience sans celui-ci cela bloque. Ceci serait du au fait que sans celui-ci les indels consecutifs sont maintenus dans les données et HC ne les supporte pas.
 Rappel sur BadCigar : This read filter will filter out the following cases:
-
+```
 different length and cigar length
 Hard/Soft clips in the middle of the cigar
 starting with deletions (with or without preceding clips)
 ending in deletions (with or without follow-up clips)
 fully hard or soft clipped
 consecutive indels in the cigar (II, DD, ID or DI)
+```
 
 - L'output de HC est un vcf non filtré et un .idx 
 - voici la sortie stdout : [[sdtout de HaplotypeCaller avec -fixMisencodedQuals(sortie 8)|Sortie 8 : sdtout de HaplotypeCaller avec -fixMisencodedQuals]] 
 
-### 8-3-2 variant de Recalibrage qualité : variant filtration
+### 8-3-2 Bootstrap d'un vcf de variants connus : variant filtration
  
 ```
 java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T VariantFiltration -R ../test8_0_REFERENCE_with_faidx/MSU7.fa -V ../test8_3_1_HaplotypeCaller/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realignedbam_raw_snp_indels.vcf -o ./AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realignedbam_raw_snp_indels_filtered.vcf -filterName 'LowDepth' -filter 'DP<10' -filterName 'LowQual' -filter 'QUAL<30' 
@@ -245,7 +246,7 @@ java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T VariantFiltration 
 ```
 - [[sdtout de VariantFiltration (sortie 9)|Sortie 9 : sdtout de VariantFiltration]]
 
-### 8-3-3 Selection du type de variants 
+### 8-3-3 Bootstrap d'un vcf de variants connus : Selection du type de variants 
  
 ```
 java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T SelectVariants -R ../test8_0_REFERENCE_with_faidx/MSU7.fa -V ../test8_3_2_VariantFiltration/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realignedbam_raw_snp_indels_filtered.vcf -o ./AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realignedbam_filtered_snp_only.vcf -selectType SNP 
