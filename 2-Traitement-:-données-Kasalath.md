@@ -4,7 +4,7 @@
 - folder test1_fastqc : contains the results of the FASTQC tool for quality control
 
 # **II - Annalyse et correction eventuelle**
-# 1-Analyse qualité avant correction
+## 1-Analyse qualité avant correction
 ```
 fastqc FASTQ-RAW-2MOD/AX227_1.fq.gz -o test1_fastqc/
 fastqc FASTQ-RAW-2MOD/AX227_2.fq.gz -o test1_fastqc/
@@ -13,7 +13,7 @@ result : from the sample AX227 we have 3405443 reads pairs of 83b.
 - quality score across bases is above 28 for most reads. we can strip out the reads the bases with less than 30 quality
 - per base sequence sequence content is quite shaky up until the 9th base: we can trim that portion 1st-9th base. their per base gc content is also shaky maybe their trimmingwill resolve it.
 
-# 2-Correction : trimming and low quality removing
+## 2-Correction : trimming and low quality removing
 on pense que les 9 1ères bases sont des adaptateurs. or l'otption -u/-U enlève des bases memes si leurs qualités est bonne mais qu'elle sont juste en extrmité sur la distance de trimming désignée. nous n'allons alors pas utilser d'abord cette option. essayons d'nlever les adaptateurs puis voir ce que cela donne. si il y'an encore des positions en extremité qui sont mlgré toujours "shaky" en terme de per base content, on utilisera l'option -u/-U. 
 model de la ligne de commande : 
 ```
@@ -25,7 +25,7 @@ cutadapt -b ACACTCTTTCCCTACACGACGCTCTTCCGATCT -B ACACTCTTTCCCTACACGACGCTCTTCCGAT
 ```
 [[sdtout de cutadapt (sortie 1)|Sortie 1 : essai 1 de cutadapt]]
 
-# 1b-Analyse qualité après correction 
+## 3-Analyse qualité après correction 
 
 faisons une analyse qualité pour voir si la qualité est acceptable maintenant
 ```
@@ -41,14 +41,15 @@ puis en étant en local dans le miroir de notre dossier /home/adiouf, faire :
 rsync -arv --exclude=FASTQ-RAW-2MOD --exclude=FASTQ-RAW-MINI adiouf@bioinfo-nas.ird.fr:/home/adiouf/adiouf_div .
 ```
 **Nouveau cycle de correction : **
-réessayons le cutadapt (placés ds l'output folder): 
+## 2bis-réessayons le cutadapt (placés ds l'output folder): 
 ```
 cutadapt -u 9 -U 9 -b ACACTCTTTCCCTACACGACGCTCTTCCGATCT -B ACACTCTTTCCCTACACGACGCTCTTCCGATCT -O 10 -m 35 -b TCTAGCCTTCTCGCAGCACATCCCTTTCTCACA -B TCTAGCCTTCTCGCAGCACATCCCTTTCTCACA -q 30,30 -o ./AX227_1.cleaned.fastq -p ./AX227_2.cleaned.fastq ../FASTQ-RAW-2MOD/AX227_1.fq.gz ../FASTQ-RAW-2MOD/AX227_2.fq.gz
 ```
 [[sdtout de cutadapt (sortie 2)|Sortie 2 : essai 2 de cutadapt]]
 
-**et en résultat on a l'analyse qualité (placés ds l'output folder): **
+## 3bis- analyse qualité de controle 
 ```
+(placés ds l'output folder)
 fastqc ../test2_cutadapt/AX227_1.cleaned.fastq -o ./
 fastqc ../test2_cutadapt/AX227_2.cleaned.fastq -o ./
 ```
@@ -57,8 +58,8 @@ des reads entre 59/60 et 74 b. juste deux warnings (pr sequence gc content et se
 - pour le psGCc, c'est normal car il est assez etonnant d'avoir pile ce qu'on a en théorie. 
 - et pour la sld, c'est acceptable car la taille des sequences est ici donnée pour nous informer mais on doit de toute façon utiliser cs sequences quel que soit leur taille. 
 
-# Alignement : 
-etape 1 : indexer la reference
+# **III - Alignement ** 
+## 4-1 Etape 1/2 : indexer la reference
 ```
 copier la reference (MSU7.fa ici) dans un dossier et y faire un :
 bwa index MSU7.fa
@@ -67,25 +68,25 @@ bwa index MSU7.fa
 
 5 fichiers ont été générés et constituent l'index utilisé par bwa mem pour l'alignement
 
-Etape 2 : lancer bwa mem
+## 4-2 Etape 2/2 : lancer bwa mem
 ```
 bwa mem -t 2 -T 30 -M ../test4_1_bwaindex/MSU7.fa ../test2_cutadapt/AX227_1.cleaned.fastq ../test2_cutadapt/AX227_2.cleaned.fastq -R '@RG\tID:AX227\tSM:AX227\tPL:Illumina' > AX227_vsMSU7_bwamem.sam
 ```
-et on a comme resultat un fichier sam après cet affichage [[sdtout de bwa mem (sortie 4)|Sortie 4 : sdtout de bwa mem]]  
+ [[sdtout de bwa mem (sortie 4)|Sortie 4 : sdtout de bwa mem]] et et on a comme resultat un fichier sam 
 
 A revoir : 
 - le nombre de threads utilisés avec -t 2 (est ce pertinent si l'on a reservé qu'un seul coeur sur le noeud
 - pour travailler sur les memes données pour des SV, refaire le bwamem mais sans l'option -M sinon les régions secondaires des splitreads seront justes des alignements secondaires et non supllémentaires
 - comprendre le stdout de la commande bwamem dans les détails et ce qu'il fait succesivement
 
-# Post-traitement de l'alignement
-# 5 - restriction des alignement aux alignement necessaires
+# **IV - Post-traitement de l'alignement**
+## 5 - restriction des alignement aux alignement necessaires
 on veut faire du snp calling alors les paires de reads proprement alignés sont ce qui est nécessaire. on ne garde que cela et on enlève les duplicats en même temps. on en profite pour avoir deja un bam
 
 ```
 samtools view -b -S -h -f 0x2 -F 0x400 -o AX227_vsMSU7_bwamem_pp_nodup.bam ../test4_2_bwamem/AX227_vsMSU7_bwamem.sam
 ```
-# 6 - ordonner et avoir un index en une fois
+##  6 - ordonner et avoir un index en une fois
 ```
 java jvm-args -jar picard.jar SortSam VALIDATION_STRINGENCY=SILENT CREATE_INDEX=TRUE SORT_ORDER=coordinate INPUT=output_folder/samtools_output_file.bam OUTPUT=output_folder/ptss_output_file.ba
 ```
@@ -105,7 +106,7 @@ un fichier .bam est ordonné et un index .bai sont produits et voici le stdout :
 - revoir la liste des outils picard tools avec `java -jar /usr/local/picard-tools-2.5.0/picard.jar -h`
 - utiliser la commande de toggle pour picardtools sortsam mais reoir après dans le détail ce que c'est
 
-# 7 - stats sur l'alignement
+##  7 - stats sur l'alignement
 ```
 samtools flagstat ../test6_sortsam/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.bam > AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.samtoolsFlagstat
 ```
@@ -125,12 +126,12 @@ le rapport généré montre :
 0 + 0 with mate mapped to a different chr
 0 + 0 with mate mapped to a different chr (mapQ>=5)
 ```
-# Pré-traitement au calling
+# **V - Pré-traitement au calling**
 - cette partie est faite avec GATK. La version 3.3 est utilisée dans toggle. Si l'on veut tout repeter avec toggle en s'assurant d juste le refaire plus rapidement de manière automatisée sans rien changer dans les output, il faudrait tester avec cette version. 
 - cependant à la date actuelle du 26/06/2018, la dernière version de GA## K est la 4.0. il faudrait plus tard la comparer avec la 3.3 de toggle et savoir sur laquelle rester pour la suite.
 Dans toute la suite, GATK 3.3 est utlisé.
 
-# 8-1-RealignerTargetCreator
+##  8-1-RealignerTargetCreator
 cherchons les intervalles nécessitant un realignement
 ```
 - voici la commande utilisée pour picardtools un outil utilisant lancé avec java, sinspirer de cela pour lancer celle de gatk RTC :
@@ -169,7 +170,7 @@ java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T RealignerTargetCre
 ```
 le stdout ([[sdtout de RealignerTargetCreator (sortie 6)|Sortie 6 : sdtout de RealignerTargetCreator]]) montre ce qui suit et un fichier .intervals (chaque ligne est ChrX:posA/posA-posB) est produit: 
 
-# 8-2-IndealRealigner
+##  8-2-IndealRealigner
 Realignons maintenant 
 commande à rectifier : 
 /usr/bin/java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T RealignerTargetCreator -R ../test8_0_REFERENCE_with_faidx/MSU7.fa -I ../test6_sortsam/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.bam -o ./AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.intervals -fixMisencodedQuals
@@ -184,7 +185,7 @@ NB : on reconnait que si cette commande fonctionne tout vcf dans la sortie ne co
 
 Une certaine idée serait de générer un flagstat ici dans une partie 8-2-1-stats sur bam realigné. on passde dessus pour le moment car quoi que puisse etre le resultat on va travailler avec le contenu du bam realigné et ce serait juste pour voir ce qui a changé globalement dans les nombres.
 
-# 8-3-BaseRecalibrator
+##  8-3-BaseRecalibrator
 Reestimer les scores de qualité d'alignement des bases
 la commande précédente etait (pour rectifier depuis celle-ci et avoir la nouvelle) : 
 java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T IndelRealigner -R ../test8_0_REFERENCE_with_faidx/MSU7.fa -I ../test6_sortsam/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.bam -targetIntervals ../test8_1_RealignerTargetCreator/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.intervals -o ./AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realigned.bam -fixMisencodedQuals
@@ -300,7 +301,7 @@ AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realignedbam_raw_snp_indels.vcf.idx
 ```
 k : mettre ici ce que l'on a appris de la comparaison entre une detection avec un fixMisencodedQuals et un allowMisencodedQuals
 ```
-# 8-4-PrintReads
+##  8-4-PrintReads
 renvoyons les alignements corrigés 
 ```
 K
