@@ -1,9 +1,9 @@
-# **Données**
+# **I - Données**
 - folder FAST-RAW-2MOD : contains the 20 fastq files for the 10 samples of kasalath rice
 - folder FAST-RAW-MINI : contains for 3 samples, the reduced versions of their fasq files to 10 000 reads each (20000 for a samples) and we have 3 samples of those. destined to smal and fast tests.
 - folder test1_fastqc : contains the results of the FASTQC tool for quality control
 
-# **Annalyse et correction eventuelle**
+# **II - Annalyse et correction eventuelle**
 # 1-Analyse qualité avant correction
 ```
 fastqc FASTQ-RAW-2MOD/AX227_1.fq.gz -o test1_fastqc/
