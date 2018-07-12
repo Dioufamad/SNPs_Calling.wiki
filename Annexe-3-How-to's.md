@@ -36,4 +36,4 @@ https://medium.com/@Marianattestad/a-treatise-on-making-circos-plots-from-genomi
 However the MediaWiki syntax
 [[Link Text|WikiPage]]
 works for me, even for Markdown wiki pages.
-test : [[pour aller vers le home|Home]]. for automation, juste copy the whole thing and paste it and click on it to create the page with the same name (dont forget to copy the name of the page to paste it
+test : [[sdtout de cutadapt (sortie 1)|Sortie 1 : essai 1 de cutadapt]]. for automation, juste copy the whole thing and paste it and click on it to create the page with the same name (dont forget to copy the name of the page to paste it
