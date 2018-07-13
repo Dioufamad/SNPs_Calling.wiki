@@ -37,3 +37,20 @@ However the MediaWiki syntax
 [[Link Text|WikiPage]]
 works for me, even for Markdown wiki pages.
 test : [[sdtout de cutadapt (sortie 1)|Sortie 1 : essai 1 de cutadapt]]. for automation, juste copy the whole thing and paste it and click on it to create the page with the same name (dont forget to copy the name of the page to paste it
+
+- Update gcc to the lastest of ubuntu : 
+ sudo apt-get update && \
+ sudo apt-get install build-essential software-properties-common -y && \
+ sudo add-apt-repository ppa:ubuntu-toolchain-r/test -y && \
+ sudo apt-get update && \
+ sudo apt-get install gcc-snapshot -y && \
+ sudo apt-get update && \
+ sudo apt-get install gcc-6 g++-6 -y && \
+ sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-6 60 --slave /usr/bin/g++ g++ /usr/bin/g++-6 && \
+-sudo apt-get install gcc-4.8 g++-4.8 -y && \
+-sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-4.8 60 --slave /usr/bin/g++ g++ /usr/bin/g++-4.8;
++# Already installed gcc-5 as part of build-essential; I didn't need this line..
++# sudo apt-get install gcc-5 g++-5 -y && \
++sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-5 60 --slave /usr/bin/g++ g++ /usr/bin/g++-5;
+
+-
