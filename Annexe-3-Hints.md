@@ -53,4 +53,19 @@ test : [[sdtout de cutadapt (sortie 1)|Sortie 1 : essai 1 de cutadapt]]. for aut
 +# sudo apt-get install gcc-5 g++-5 -y && \
 +sudo update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-5 60 --slave /usr/bin/g++ g++ /usr/bin/g++-5;
 
--
+- install a software : https://ubuntuforums.org/showthread.php?t=1521129 and give its the rights and paste it in the folder hosting all the software to make it launchable from anywhere in th machine : 
+
+step 1: chmod +x /path/to/profit
+
+step 2: sudo cp /path/to/profit /usr/local/bin/
+
+step 3: profit
+- install vt : 
+Packages for dpkg-based Linux distributions (Debian / Ubuntu) are:
+zlib1g-dev
+libbz2-dev
+liblzma-dev
+they must already be present be if not to install them, do this for each one : 
+sudo apt-get update
+sudo apt-get install zlib1g-dev
+then check the wiki of vt to install it (https://genome.sph.umich.edu/wiki/Vt#Peek)
