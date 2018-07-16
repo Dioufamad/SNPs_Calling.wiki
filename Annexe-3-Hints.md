@@ -69,3 +69,7 @@ they must already be present be if not to install them, do this for each one :
 sudo apt-get update
 sudo apt-get install zlib1g-dev
 then check the wiki of vt to install it (https://genome.sph.umich.edu/wiki/Vt#Peek)
+
+-Rdirect Stderr ad stdout in a txt file : 
+`yourcommand &>filename`
+- 
