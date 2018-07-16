@@ -101,7 +101,7 @@ Dans les cas des deux pipelines proposés (celui avec SAMtools comme celui avec 
 * la profondeur d couverture total
 * les variatnts detectés (allèles)
 ==========================================================================
-# Pipeline retenu (basé sur BWA, SAMtools & GATK)
+# V-Pipeline retenu (basé sur BWA, SAMtools & GATK)
 
 il inclut 5 parties jusqu'ici : 
 * analyse qualité des reads
@@ -556,20 +556,23 @@ Cmd :
 optionals params : 
 ```
 
-# **Posibilités d'amélioration du pipeline : **
+# VI-Posibilités d'amélioration du pipeline : 
 
-## voir si pour chaque soft il y'a mieux actuellement
-## s'inspirer du SNP calling in the 1000 Genomes Project 
+## VI-1-voir si pour chaque soft il y'a mieux actuellement
+-atropos vs cutadapt
+-minimap2 vs bwa mem
+
+## VI-2-s'inspirer du SNP calling in the 1000 Genomes Project 
 
 Over the course of the 1000 Genomes Project, how variants were called from the samples changed quite dramatically. Two clear lessons from the project were, when considering low coverage data, calling from multiple samples at once produces more, higher quality variants and considering the sites discovered from multiple algorithms improved the discovery rate and accuracy of discovery. Many different programs and strategies were developed over the duration of the project. The publications referred to at the top of this page are the best place to get a description of what programs were used and how the 1000 Genomes variant calling pipeline was run (http://www.internationalgenome.org/analysis)
 
-## Conseils de filtering du calling https://www.researchgate.net/post/What_are_the_essential_SNP_filtering_criteria_one_should_follow_before_performing_GWAS_analysis
-
-# How to evaluate the coverage to know how to restrict at a high quality of bases : (http://www.gettinggeneticsdone.com/2014/03/visualize-coverage-exome-targeted-ngs-bedtools.html)
+## VI-3-filtering du calling 
+-conseils (https://www.researchgate.net/post/What_are_the_essential_SNP_filtering_criteria_one_should_follow_before_performing_GWAS_analysis)
 - Evaluer la profondeur et l'uiliser pour filtrer les résukats du calling : 
 http://www.gettinggeneticsdone.com/2014/03/visualize-coverage-exome-targeted-ngs-bedtools.html
+- un pipeline éliminant les SNP proches car penant qu'ils sont issus de recombinaison...not understood and feared to be old resultats now outdated. to review it. (http://userweb.eng.gla.ac.uk/cosmika.goswami/snp_calling/SNPCalling.html)
 
-# Commentaires sur le format vcf 
+# VI-4-Commentaires sur le format vcf 
 - les Phred-scaled quality scores : 
 GATK | Doc #4260 | Phred-scaled Quality Scores (https://software.broadinstitute.org/gatk/documentation/article.php?id=4260)
 - le format gGVCF vs VCF : 
@@ -580,25 +583,23 @@ GATK | Doc #4260 | Phred-scaled Quality Scores (https://software.broadinstitute.
 - use this workflow for cohort analysis : the principle is to analyse every bams of a sample until gvcf is obtained, join all sammple's bam and obtain one bam that you filter
 https://software.broadinstitute.org/gatk/documentation/article.php?id=3893
 
-
-# Méthodes de représentation
-## Variant normalisation and comparison
+# VII-Méthodes de représentation/Evaluation/comparaison
+## VII-1-Variant normalisation and comparison
 vtnormalise and vcfeval in RTG tools
 - vt : (https://github.com/atks/vt) et its wiki (https://genome.sph.umich.edu/wiki/Vt) 
 pour : classer et sortir les variants
 NB1 : voir les variants communs comme SINE, LINE, ALU (https://fr.wikipedia.org/wiki/S%C3%A9quence_r%C3%A9p%C3%A9t%C3%A9e) et numt (https://en.wikipedia.org/wiki/NUMT)
 *normaliser : voir les regles ici (https://genome.sph.umich.edu/wiki/Variant_Normalization)
 *faire des calculs et tracés de diagramm de Venn (à voir)
-- comparer vaec RTG tools (https://github.com/RealTimeGenomics/rtg-tools) : 
+- comparer avec RTG tools (https://github.com/RealTimeGenomics/rtg-tools) : 
 *
 *
-## Circos plots
+## VII-2-Circos plots
 - The genome is a large structure with localized regions of interest, frequently separated by large oceans of uninteresting sequence. To help visualize data in this context, Circos can create images with variable axis scaling, permitting local magnification of genomic regions to be controlled without cropping. Scale smoothing ensures that the magnification level changes smoothly. In combination with axis breaks and custom ideogram order, the final image can be easily tuned to offer the clearest illustration of your data.
 http://circos.ca/intro/genomic_data/img/circos-conde-nast-large.png
 - The graphic shows the human genome annotated with data related to genes implicated in disease, regions of variation found in various populations, and regions of similarity between chromosomes.
 
-##  Améliorations du pipeline 
-- un pipeline éliminant les SNP proches car penant qu'ils sont issus de recombinaison...not understood and feared to be old resultats now outdated. to review it. (http://userweb.eng.gla.ac.uk/cosmika.goswami/snp_calling/SNPCalling.html)
+
 
 
 # Notes
