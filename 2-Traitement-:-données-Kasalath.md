@@ -284,7 +284,14 @@ java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T HaplotypeCaller -R
 - [[sdtout de HaplotypeCaller avec -allowPotentiallyMisencodedQuals (sortie 11)|Sortie 11 : sdtout de HaplotypeCaller avec -allowPotentiallyMisencodedQuals]]
 
 - resultats de la comparaison avec le calling avec un fix : 
-
+NB : pour comparer deux vcf souvent il est demande la version compressée gz du vcf. pour le créer, faire : 
+Download & install with make the latest tabix jar at http://sourceforge.net/projects/samtools/files/tabix/.
+see here for the installation help (http://iobio.io/2015/09/03/install-run-tabix/). Once you have successfully compiled Tabix (and bgzip), you can compress your vcf files with the following command:
+	$ /path/to/tabix/bgzip myvcf.vcf
+	$ /path/to/tabix/tabix -p vcf myvcf.vcf.gz
+These two commands will create two new files: the compressed vcf (.vcf.gz) and the index (.vcf.gz.tbi). Now you are ready to run vcf.iobio or gene.iobio, selecting these two files when prompted.
+The manual page for Tabix and BGZip can be found at http://samtools.sourceforge.net/tabix.shtml.
+ 
 - mettre ici ce que l'on a appris de la comparaison entre une detection avec un fixMisencodedQuals et un allowMisencodedQuals: - [[comparasion avec un vt peek entre une detection avec un fixMisencodedQuals et un allowMisencodedQuals (sortie 12)|Sortie 12 : comparasion avec un vt peek entre une detection avec un fixMisencodedQuals et un allowMisencodedQuals]]
 ```
 More SNPs detected (+10 000). less indels, complex variants unchanged.
