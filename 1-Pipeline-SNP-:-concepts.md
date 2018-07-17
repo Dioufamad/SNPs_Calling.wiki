@@ -595,7 +595,7 @@ vtnormalise and vcfeval in RTG tools
 - vt : (https://github.com/atks/vt) et its wiki (https://genome.sph.umich.edu/wiki/Vt) 
 pour : classer et sortir les variants
 - comprendre une sortie vt peek [[exemple de sortie vt peek (sortie 13)|Sortie 13 : exemple de sortie vt peek]]
-NB1 : revoir les variants communs comme SINE, LINE, ALU (https://fr.wikipedia.org/wiki/S%C3%A9quence_r%C3%A9p%C3%A9t%C3%A9e) et numt (https://en.wikipedia.org/wiki/NUMT)
+- NB1 : revoir les variants communs comme SINE, LINE, ALU (https://fr.wikipedia.org/wiki/S%C3%A9quence_r%C3%A9p%C3%A9t%C3%A9e) et numt (https://en.wikipedia.org/wiki/NUMT)
 *normaliser : voir les regles ici (https://genome.sph.umich.edu/wiki/Variant_Normalization)
 *faire des calculs et tracés de diagramm de Venn (à voir)
 - comparer avec RTG tools (https://github.com/RealTimeGenomics/rtg-tools) : 
