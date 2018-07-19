@@ -17,3 +17,7 @@ the ratio Ts/Tv goes from 1.7 (bird) to 15 (human mitochondria) and grasshooper.
 2-natural selection does see reason to remove transitios as if they happen in a codon, theydoesnt change most of the time, the aa coded ex: phenylal can come from (ttc or tta) and glutamine can come from (gaa or gag)
 for more, see : 
 https://www.quora.com/Why-are-transitions-more-common-than-transversions-in-DNA-mutations
+
+- Variant classification : 
+https://genome.sph.umich.edu/wiki/Variant_classification
+- 
