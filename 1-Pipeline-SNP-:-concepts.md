@@ -590,18 +590,25 @@ https://software.broadinstitute.org/gatk/documentation/article.php?id=3893
 
 
 # VII-Méthodes de représentation/Evaluation/comparaison
-## VII-1-Variant normalisation and comparison
-vtnormalise and vcfeval in RTG tools
+## VII-1-Normalisation
+- vtnormalise and vcfeval in RTG tools sont les meilleures options actuelles pour cela.(https://doi.org/10.1016/j.csbj.2018.01.003). bcftools, gatk et vt ont été comparés pour la normalisation : vt is best (https://genome.sph.umich.edu/wiki/Variant_Normalization). vt et bcftools ont la meme normalisation mais vt a eu l'algo en 1er. gatk ne normalise bien que les biallelic; les multiallelic ou autres variants mixés (des SNP adjacents à des indels) ne peuvent être alignés à gauche par gatk (de tels cas après réalignemnt avec vt par ex peuvent se rèveler n'etre que de simples indels d'où l'importance de la normalisation)
 - vt : (https://github.com/atks/vt) et its wiki (https://genome.sph.umich.edu/wiki/Vt) 
 voir ici [[Vt (outil 1)|Outil 1 : vt]]
+- algorithmique de la normalisation : 
+un vcf peut contenir plusieurs repésentations d'une meme variation. Ces variantions peuvent etre reduites en les normalisant pour atteindre une form canonique et puis enlevant par la suite les doublons. La normalisation effectue l'alignement à gauche et la parcimonie des variants ds le vcf. L'algorithme suivi par vt pour installer cet alignement à gauche et cet parsimonie a deux parties : 
+---Lines 1 to 8 performs the left alignment and ensures parsimonious representation on the right side.
+---Lines 9 to 11 ensures parsimonious representation on the left side.
+voir figure ci dessous or explication ici (https://genome.sph.umich.edu/wiki/Variant_Normalization) : 
 
-- NB1 : revoir les variants communs comme SINE, LINE, ALU (https://fr.wikipedia.org/wiki/S%C3%A9quence_r%C3%A9p%C3%A9t%C3%A9e) et numt (https://en.wikipedia.org/wiki/NUMT)
+![Algo de nomalisation de variants ](https://genome.sph.umich.edu/w/images/9/9b/Variant_normalization_algorithm.png)
 *normaliser : voir les regles ici (https://genome.sph.umich.edu/wiki/Variant_Normalization)
-*faire des calculs et tracés de diagramm de Venn (à voir)
+- NB1 : revoir les variants communs comme SINE, LINE, ALU (https://fr.wikipedia.org/wiki/S%C3%A9quence_r%C3%A9p%C3%A9t%C3%A9e) et numt (https://en.wikipedia.org/wiki/NUMT)
+
+## VII-2-Comparaison de sorties de calling et leur représentation liées
+### VII-2-1-faire des calculs et tracés de diagramm de Venn (à voir)
 - comparer avec RTG tools (https://github.com/RealTimeGenomics/rtg-tools) : 
-*
-*
-## VII-2-Circos plots
+
+## VII-2-2-Circos plots
 - The genome is a large structure with localized regions of interest, frequently separated by large oceans of uninteresting sequence. To help visualize data in this context, Circos can create images with variable axis scaling, permitting local magnification of genomic regions to be controlled without cropping. Scale smoothing ensures that the magnification level changes smoothly. In combination with axis breaks and custom ideogram order, the final image can be easily tuned to offer the clearest illustration of your data.
 http://circos.ca/intro/genomic_data/img/circos-conde-nast-large.png
 - The graphic shows the human genome annotated with data related to genes implicated in disease, regions of variation found in various populations, and regions of similarity between chromosomes.
