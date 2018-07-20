@@ -1,4 +1,13 @@
-* Problème 2 : l'option fix_misencoded_quality_scores permet de changer l'encodage en soustraiyant 31 et trvaillant avec l'ancien encodage Sanger. Si ceci n'est pas fait et que HC travaille avec l'ancien encodage et que c'est la nouvelle qui est présente, il y'aura bcp de callings ratés. voyons si ceci est le cas : comparer 2 calling non filtré (celui obtenu sans le fix et celui avec le fix).
+# Vision : 
+*L'idée de cette partie est de montrer comment certaines précautions prises dans le pipeline aurait eu un impact si elles n'étaient pas prise.
+- le point de comparaison est fait avec les sorties normalisées du caller et de faire vt peek.
+- on normalise pour enlever tous les appels identiques mais resprésentés juste différemment dans le vcf de sortie.
+- vt peek permet d'avoir un résumé assez fourni des différents types de variants (on se focalisera surtout sur observer le nombre de SNP, MNP, CLUMPED,et les taux de ts/tv)
+- une possibilité sera de lancer bk et pindel sur ces sorties ou les bam ayant donnés ces sorties pour aller pécher indels et sv
+- on pourrait étendre en soumettant ces sorties/bam le ayant donné aux sv callers de ma sélection
+* L'objectif est de poser ce que peut se passer pour chaque action et en même temps voir ce que nos softs puisent selon le traitement des données qu'on leur fourni
+# I-Problème 1 : -fix_misencoded_quality_scores ou -allowPotentiallyMisencodedQuals ou --useOriginalQualities : 
+* l'option fix_misencoded_quality_scores permet de changer l'encodage en soustraiyant 31 et trvaillant avec l'ancien encodage Sanger. Si ceci n'est pas fait et que HC travaille avec l'ancien encodage et que c'est la nouvelle qui est présente, il y'aura bcp de callings ratés. voyons si ceci est le cas : comparer 2 calling non filtré (celui obtenu sans le fix et celui avec le fix).
 -Résultat : en voulant lancer la meme cmd de l'HC mais avec le fix des quality scores des bases, on a : 
 `##### ERROR MESSAGE: Bad input: while fixing mis-encoded base qualities we encountered a read that was correctly encoded; we cannot handle such a mixture of reads so unfortunately the BAM must be fixed with some other tool`
 
@@ -38,3 +47,11 @@ More SNPs detected (+10 000). less indels, complex variants unchanged.
 Reason why : long ago, the gatk tools werent really able to use the phred64 quality format instead allowing them to substract 31 out of every quality value made the scale comes back to the one of phred33. but by doing so, lower values are considered by the tools and they off certain detections while they are still good just because of that lower value. a new option in gatk helps working with the actual phred64 and to "save" those detections. we will keep working with the allow option and the phred64 then.
 Steps to update : adopter la nouvelle commande pour l'indelrealigner faites pr generer le allowedBQS et faire un HC.
 ```
+# II - Problème 2 : selection via les sam-flags
+## II-1- impact de ne pas restreindre les alignements à seulement les reads proprement alignés en pair
+## II-1- impact de garder les duplicats
+## III - Problème 3 : impact de ne pas faire un indelrealigner
+## IV - Problème 4 : impact de ne pas nettoyer les reads avant alignement
+## Problème 5 : impact de faire un UnifiedGenotyper au lieu d'un HC
+l'expérience des developpers de Toggle est que qu'en 7 jours HC a tourné et la sélection des variants n'était meme pas encore faite. Et qu'à coté Unifiedgenotyper donnait en 3 jours les résultats jusqu'à finir la sélection des variants. En comparant aussi, les résultats n'étaient pas si différents en terme de gain de variants détectés avec HC au point de devoir y mettre 4 jours+ encore. d'où UG a été choisi pour ces analyses.
+NB : ne pas oublier que HC fait une detection en suivant un cadre qu'il deplace et donc recorrige si certaines incohérences lui apparaissent sur un cadre ou alors cela donne naissance à de nouveau variants. Cela est utile en medecine humaine ou le moindre variant à fréquence aussi faible qu'il puisse etre peut une cible thérapeutique et donc dans ce cas HC ou des callers plus orientées low freaquencies variants vont etre demandés et les faibles différences entre sorties ne seront pas à occulter
