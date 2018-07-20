@@ -11,7 +11,7 @@
 -Résultat : en voulant lancer la meme cmd de l'HC mais avec le fix des quality scores des bases, on a : 
 `##### ERROR MESSAGE: Bad input: while fixing mis-encoded base qualities we encountered a read that was correctly encoded; we cannot handle such a mixture of reads so unfortunately the BAM must be fixed with some other tool`
 
-- Ceci veut dire que les quality scores des bases sont deja reparées. ceci a déja été fait en effet avec l'indelrealigner. ce que l'on peut faire c'est faire un indelrealigner sans rectifier les quality scores des bases et faire un calling HC dessus et comparer. Nous avons les 3 options suivantes pour bien gérer les quelity scores et fair travailler le caller sur le bon encodage : 
+- Ceci veut dire que les quality scores des bases sont deja reparées. ceci a déja été fait en effet avec l'indelrealigner en commençant à le faire depuis la construction du target intervals avec targetcreator. ce que l'on peut faire c'est faire un un targetcreator et un indelrealigner sans rectifier les quality scores des bases et faire un calling HC dessus et comparer. Nous avons les 3 options suivantes pour bien gérer les quality scores et fair travailler le caller sur le bon encodage : 
 `--fix_misencoded_quality_scores / -fixMisencodedQuals
 Fix mis-encoded base quality scores`
 
@@ -21,15 +21,15 @@ Ignore warnings about base quality score encoding`
 `--useOriginalQualities / -OQ
 Use the base quality scores from the OQ tag`
 - Choix des options à comparer : Nous n'avons pas encore fait de recalibrage alors on ne testera pas l'impact de -OQ car les qualités qu'il utilisera seront juste celles qui sont là. Nous utilserons -allowPotentiallyMisencodedQuals pour génerer un bam non fixed, faire un calling sur celui-ci et comparer ce vcf avec le raw vcf obtenu avec le fix
+I-1-allowing the misencodedbase quality scores since the realigner instead of since the realignertargetcreator
 - comparaison des deux options : 
 ```
 java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T IndelRealigner -R ../test8_0_REFERENCE_with_faidx/MSU7.fa -I ../test6_sortsam/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.bam -targetIntervals ../test8_1_RealignerTargetCreator/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.intervals -o ./AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realigned_misencBQSallowed.bam -allowPotentiallyMisencodedQuals
 (1 bam + 1 bai)
 puis faire le calling avec HC : 
 java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T HaplotypeCaller -R ../test8_0_REFERENCE_with_faidx/MSU7.fa -I ../test8_2_IndelRealigner/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realigned_misencBQSallowed.bam -o ./AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realignedbam_misencBQSallowed_raw_snp_indels.vcf -rf BadCigar -allowPotentiallyMisencodedQuals
-
-
 ```
+
 - [[sdtout de HaplotypeCaller avec -allowPotentiallyMisencodedQuals (sortie 11)|Sortie 11 : sdtout de HaplotypeCaller avec -allowPotentiallyMisencodedQuals]]
 
 - resultats de la comparaison avec le calling avec un fix : 
@@ -44,11 +44,68 @@ The manual page for Tabix and BGZip can be found at http://samtools.sourceforge.
 - mettre ici ce que l'on a appris de la comparaison entre une detection avec un fixMisencodedQuals et un allowMisencodedQuals: - [[comparasion avec un vt peek entre une detection avec un fixMisencodedQuals et un allowMisencodedQuals (sortie 12)|Sortie 12 : comparasion avec un vt peek entre une detection avec un fixMisencodedQuals et un allowMisencodedQuals]]
 ```
 More SNPs detected (+10 000). less indels, complex variants unchanged.
-Reason why : long ago, the gatk tools werent really able to use the phred64 quality format instead allowing them to substract 31 out of every quality value made the scale comes back to the one of phred33. but by doing so, lower values are considered by the tools and they off certain detections while they are still good just because of that lower value. a new option in gatk helps working with the actual phred64 and to "save" those detections. we will keep working with the allow option and the phred64 then.
-Steps to update : adopter la nouvelle commande pour l'indelrealigner faites pr generer le allowedBQS et faire un HC.
+Reason why : long ago, the gatk tools werent really able to use the phred64 quality format instead allowing them to substract 31 out of every quality value made the scale comes back to the one of phred33. but by doing so, lower values are considered by the tools and they off certain detections while they are still good just because of that lower value. a new option in gatk helps working with the actual phred64 and to "save" those detections.
+```
+**Lesson : we will keep working with the allow option and the phred64 then.
+Steps to update : adopter la nouvelle commande pour l'indelrealigner faites pr generer le allowedBQS et faire un HC.**
+## I-2-allowing the misencoded base quality score since realignertargetcreator or realigner 
+```
+creation du target intervals avec un allowedMBQS :
+java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T RealignerTargetCreator -R ../test8_0_REFERENCE_with_faidx/MSU7.fa -I ../test6_sortsam/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.bam -o ./AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_aMBQSsinceRTC.intervals -allowPotentiallyMisencodedQuals
+NB : aMBQSsinceRTC : missencodedbasequality scores are allowed since the realignertargetcreator (the first thing done was allowing them just since the realigner, we will compare afterwards with that one)
+puis faire un indelrealigner avec allowedMBQS : 
+java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T IndelRealigner -R ../test8_0_REFERENCE_with_faidx/MSU7.fa -I ../test6_sortsam/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.bam -targetIntervals ../test8_1_RealignerTargetCreator/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_aMBQSsinceRTC.intervals -o ./AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realigned_aMBQSsinceRTC.bam -allowPotentiallyMisencodedQuals
+(1 bam + 1 bai)
+puis faire le calling avec HC : 
+java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T HaplotypeCaller -R ../test8_0_REFERENCE_with_faidx/MSU7.fa -I ../test8_2_IndelRealigner/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realigned_aMBQSsinceRTC.bam.bam -o ./AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realignedbam_aMBQSsinceRTC.bam_raw_snp_indels.vcf -rf BadCigar -allowPotentiallyMisencodedQuals
+```
+```
 ```
 # II - Problème 2 : selection via les sam-flags
 ## II-1- impact de ne pas restreindre les alignements à seulement les reads proprement alignés en pair
+- ne pas restrindre les alignements aux reads parfaiment alignés en pair (pas d'option -f 0x2) 
+- et ne pas garder les duplicats toujours (option -F 0x400 incluse)
+```
+[adiouf@node21 test5_1_sview_ara_nodup]$ samtools view -b -S -h -F 0x400 -o AX227_vsMSU7_bwamem_ara_nodup.bam ../test4_2_bwamem/AX227_vsMSU7_bwamem.sam
+[adiouf@node21 test5_1_sview_ara_nodup]$ ls
+AX227_vsMSU7_bwamem_ara_nodup.bam
+```
+NB : ara : all reads aligned
+
+- sort + index en une fois
+```
+java -Xmx12g -jar /usr/local/picard-tools-2.5.0/picard.jar SortSam VALIDATION_STRINGENCY=SILENT CREATE_INDEX=TRUE SORT_ORDER=coordinate INPUT=../test5_1_sview_ara_nodup/AX227_vsMSU7_bwamem_ara_nodup.bam OUTPUT=./AX227_vsMSU7_bwamem_ara_nodup_sorted_idxed.bam
+```
+- stats sur lalignement
+```
+samtools flagstat ../test6_sortsam/AX227_vsMSU7_bwamem_ara_nodup_sorted_idxed.bam > AX227_vsMSU7_bwamem_ara_nodup_sorted_idxed.samtoolsFlagstat
+```
+rapport généré : 
+```
+6823393 + 0 in total (QC-passed reads + QC-failed reads)
+12507 + 0 secondary
+0 + 0 supplementary
+0 + 0 duplicates
+6657909 + 0 mapped (97.57% : N/A)
+6810886 + 0 paired in sequencing
+3405443 + 0 read1
+3405443 + 0 read2
+5547448 + 0 properly paired (81.45% : N/A)
+6592010 + 0 with itself and mate mapped
+53392 + 0 singletons (0.78% : N/A)
+444824 + 0 with mate mapped to a different chr
+142771 + 0 with mate mapped to a different chr (mapQ>=5)
+```
+- prétraitement au calling : realignertargetcreator
+NB : c'est à partir d'ici que nous devons appliquer la lesson retenue d'utiliser les allowmBQS au lieu de fixmBQS
+```
+```
+- prétraitement au calling : indelrealigner
+```
+```
+- calling : HC
+```
+```
 ## II-1- impact de garder les duplicats
 ## III - Problème 3 : impact de ne pas faire un indelrealigner
 ## IV - Problème 4 : impact de ne pas nettoyer les reads avant alignement
