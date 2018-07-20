@@ -56,9 +56,10 @@ NB : aMBQSsinceRTC : missencodedbasequality scores are allowed since the realign
 puis faire un indelrealigner avec allowedMBQS : 
 java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T IndelRealigner -R ../test8_0_REFERENCE_with_faidx/MSU7.fa -I ../test6_sortsam/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.bam -targetIntervals ../test8_1_RealignerTargetCreator/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_aMBQSsinceRTC.intervals -o ./AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realigned_aMBQSsinceRTC.bam -allowPotentiallyMisencodedQuals
 (1 bam + 1 bai)
-puis faire le calling avec HC : 
+puis faire le calling avec HC (to do): 
 java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T HaplotypeCaller -R ../test8_0_REFERENCE_with_faidx/MSU7.fa -I ../test8_2_IndelRealigner/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realigned_aMBQSsinceRTC.bam -o ./AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realignedbam_aMBQSsinceRTC.bam_raw_snp_indels.vcf -rf BadCigar -allowPotentiallyMisencodedQuals
 ```
+Your job 1373729 ("amad_hc_ara_aMBQSsinceRTC") has been submitted
 - [[sdtout de HC avec allowedMBQS since RTC (sortie 11.1)|Sortie 11.1 : sdtout de HC avec allowedMBQS since RTC]]
 - pour bcp de softs utilisés ds la suite, il est nécessaire et meme preferable en termes de taille d'avoir un .gz et aussi indexer pour accélérer les analyses. on a le choix entre un bzip puis un tabix ou vt view -o .gz puis vt index .vcf. on choisis de faire un bzip puis un tabix pour rester comparable à ce que l'on a fait plus haut. on utilisera vt pour les autres analyses.
 	$ /path/to/tabix/bgzip myvcf.vcf
@@ -110,7 +111,7 @@ java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T RealignerTargetCre
 ```
 java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T IndelRealigner -R ../test8_0_REFERENCE_with_faidx/MSU7.fa -I ../test6_sortsam/AX227_vsMSU7_bwamem_ara_nodup_sorted_idxed.bam -targetIntervals ../test8_1_RealignerTargetCreator/AX227_vsMSU7_bwamem_ara_nodup_sorted_idxed_aMBQSsinceRTC.intervals -o ./AX227_vsMSU7_bwamem_ara_nodup_sorted_idxed_realigned_aMBQSsinceRTC.bam -allowPotentiallyMisencodedQuals
 ```
-- calling : HC
+- calling : HC (to do)
 ```
 java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T HaplotypeCaller -R ../test8_0_REFERENCE_with_faidx/MSU7.fa -I ../test8_2_IndelRealigner/AX227_vsMSU7_bwamem_ara_nodup_sorted_idxed_realigned_aMBQSsinceRTC.bam -o ./AX227_vsMSU7_bwamem_ara_nodup_sorted_idxed_realignedbam_aMBQSsinceRTC.bam_raw_snp_indels.vcf -rf BadCigar -allowPotentiallyMisencodedQuals
 ```
