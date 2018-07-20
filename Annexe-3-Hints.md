@@ -74,5 +74,11 @@ then check the wiki of vt to install it (https://genome.sph.umich.edu/wiki/Vt#Pe
 `yourcommand &>filename`
 
 # Fast working : 
-- from the working node to the /home : rsync -arv ./* /home/adiouf/adiouf_div/
-- from the /home to the project directory : rsync -arv /home/adiouf/adiouf_div/* /data3/projects/SV/SV_2018/adiouf_div/
+- from the working node to the /home : 
+```
+rsync -arv ./* /home/adiouf/adiouf_div/
+```
+- from the /home to the project directory : 
+```
+rsync -arv /home/adiouf/adiouf_div/* /data3/projects/SV/SV_2018/adiouf_div/
+```
