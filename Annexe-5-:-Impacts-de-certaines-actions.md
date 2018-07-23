@@ -20,8 +20,9 @@ Ignore warnings about base quality score encoding`
 .
 `--useOriginalQualities / -OQ
 Use the base quality scores from the OQ tag`
-- Choix des options à comparer : Nous n'avons pas encore fait de recalibrage alors on ne testera pas l'impact de -OQ car les qualités qu'il utilisera seront juste celles qui sont là. Nous utilserons -allowPotentiallyMisencodedQuals pour génerer un bam non fixed, faire un calling sur celui-ci et comparer ce vcf avec le raw vcf obtenu avec le fix
-I-1-allowing the misencodedbase quality scores since the realigner instead of since the realignertargetcreator
+- **Choix des options à comparer :** Nous n'avons pas encore fait de recalibrage alors on ne testera pas l'impact de -OQ car les qualités qu'il utilisera seront juste celles qui sont là. Nous testerons donc les 2 options (-allowPotentiallyMisencodedQuals et -fixMisencodedQuals) pour génerer un bam non fixed, faire un calling sur celui-ci, obtenir un vcf, le normaliser avec vt et enfin comparer les vcf normalisés
+
+## I-1-allowing the misencodedbase quality scores since the realigner instead of since the realignertargetcreator
 - comparaison des deux options : 
 ```
 java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T IndelRealigner -R ../test8_0_REFERENCE_with_faidx/MSU7.fa -I ../test6_sortsam/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.bam -targetIntervals ../test8_1_RealignerTargetCreator/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.intervals -o ./AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realigned_misencBQSallowed.bam -allowPotentiallyMisencodedQuals
@@ -48,7 +49,7 @@ Reason why : long ago, the gatk tools werent really able to use the phred64 qual
 ```
 **Lesson : we will keep working with the allow option and the phred64 then.
 Steps to update : adopter la nouvelle commande pour l'indelrealigner faites pr generer le allowedBQS et faire un HC.**
-## I-2-allowing the misencoded base quality score since realignertargetcreator or realigner 
+## I-2-allowing the misencoded base quality score since realignertargetcreator instead of since the realigner 
 ```
 creation du target intervals avec un allowedMBQS :
 java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T RealignerTargetCreator -R ../test8_0_REFERENCE_with_faidx/MSU7.fa -I ../test6_sortsam/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.bam -o ./AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_aMBQSsinceRTC.intervals -allowPotentiallyMisencodedQuals
@@ -56,13 +57,12 @@ NB : aMBQSsinceRTC : missencodedbasequality scores are allowed since the realign
 puis faire un indelrealigner avec allowedMBQS : 
 java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T IndelRealigner -R ../test8_0_REFERENCE_with_faidx/MSU7.fa -I ../test6_sortsam/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.bam -targetIntervals ../test8_1_RealignerTargetCreator/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_aMBQSsinceRTC.intervals -o ./AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realigned_aMBQSsinceRTC.bam -allowPotentiallyMisencodedQuals
 (1 bam + 1 bai)
-puis faire le calling avec HC (to do): 
+puis faire le calling avec HC : 
 java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T HaplotypeCaller -R ../test8_0_REFERENCE_with_faidx/MSU7.fa -I ../test8_2_IndelRealigner/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realigned_aMBQSsinceRTC.bam -o ./AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realignedbam_aMBQSsinceRTC.bam_raw_snp_indels.vcf -rf BadCigar -allowPotentiallyMisencodedQuals
 ```
-Your job 1373729 ("amad_hc_ara_aMBQSsinceRTC") has been submitted
-Your job 1373730 ("amad_hc_ara_aMBQSsinceRTC") has been submitted
+Your job 1373730 ("amad_hc_ara_aMBQSsinceRTC") has been submitted. output in test8_3_1_HaplotypeCaller_x_amad_hc_ara_aMBQSsinceRTC. move it to the normal folder
 
-- [[sdtout de HC avec allowedMBQS since RTC (sortie 11.1)|Sortie 11.1 : sdtout de HC avec allowedMBQS since RTC]]
+- [[sdtout de HC avec allowedMBQS since RTC (sortie 11.1)|Sortie 11.1 : sdtout de HC avec allowedMBQS since RTC]] (get it from the old_jobs folder)
 - pour bcp de softs utilisés ds la suite, il est nécessaire et meme preferable en termes de taille d'avoir un .gz et aussi indexer pour accélérer les analyses. on a le choix entre un bzip puis un tabix ou vt view -o .gz puis vt index .vcf. on choisis de faire un bzip puis un tabix pour rester comparable à ce que l'on a fait plus haut. on utilisera vt pour les autres analyses.
 	$ /path/to/tabix/bgzip myvcf.vcf
 	$ /path/to/tabix/tabix -p vcf myvcf.vcf.gz
@@ -113,12 +113,54 @@ java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T RealignerTargetCre
 ```
 java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T IndelRealigner -R ../test8_0_REFERENCE_with_faidx/MSU7.fa -I ../test6_sortsam/AX227_vsMSU7_bwamem_ara_nodup_sorted_idxed.bam -targetIntervals ../test8_1_RealignerTargetCreator/AX227_vsMSU7_bwamem_ara_nodup_sorted_idxed_aMBQSsinceRTC.intervals -o ./AX227_vsMSU7_bwamem_ara_nodup_sorted_idxed_realigned_aMBQSsinceRTC.bam -allowPotentiallyMisencodedQuals
 ```
-- calling : HC (to do)
+- calling : HC **(to do : Your job 1374565 ("amad_hc_ara_aMBQSsinceRTC") has been submitted)**
 ```
 java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T HaplotypeCaller -R ../test8_0_REFERENCE_with_faidx/MSU7.fa -I ../test8_2_IndelRealigner/AX227_vsMSU7_bwamem_ara_nodup_sorted_idxed_realigned_aMBQSsinceRTC.bam -o ./AX227_vsMSU7_bwamem_ara_nodup_sorted_idxed_realignedbam_aMBQSsinceRTC.bam_raw_snp_indels.vcf -rf BadCigar -allowPotentiallyMisencodedQuals
 ```
-## II-1- impact de garder les duplicats
+## II-2- impact de garder les duplicats
+- ne pas restreindre les alignements aux reads parfaiment alignés en pair (pas d'option -f 0x2) 
+- et garder les duplicats aussi (pas d'option -F 0x400)
+```
+[adiouf@node21 test5_sview]$ samtools view -b -S -h -o AX227_vsMSU7_bwamem_ara_withdup.bam ../test4_2_bwamem/AX227_vsMSU7_bwamem.sam
+[adiouf@node21 test5_sview]$ ls
+AX227_vsMSU7_bwamem_ara_withdup.bam
+```
+NB : ara : all reads aligned ; withdup : duplicats inclus
+
+- sort + index en une fois
+```
+java -Xmx12g -jar /usr/local/picard-tools-2.5.0/picard.jar SortSam VALIDATION_STRINGENCY=SILENT CREATE_INDEX=TRUE SORT_ORDER=coordinate INPUT=../test5_sview/AX227_vsMSU7_bwamem_ara_withdup.bam OUTPUT=./AX227_vsMSU7_bwamem_ara_withdup_sorted_idxed.bam
+```
+done in SortSam done. Elapsed time: 3,04 minutes.
+- stats sur lalignement
+```
+samtools flagstat ../test6_sortsam/AX227_vsMSU7_bwamem_ara_withdup_sorted_idxed.bam > AX227_vsMSU7_bwamem_ara_withdup_sorted_idxed.samtoolsFlagstat
+```
+rapport généré : 
+```
+6823393 + 0 in total (QC-passed reads + QC-failed reads)
+12507 + 0 secondary
+0 + 0 supplementary
+0 + 0 duplicates
+6657909 + 0 mapped (97.57% : N/A)
+6810886 + 0 paired in sequencing
+3405443 + 0 read1
+3405443 + 0 read2
+5547448 + 0 properly paired (81.45% : N/A)
+6592010 + 0 with itself and mate mapped
+53392 + 0 singletons (0.78% : N/A)
+444824 + 0 with mate mapped to a different chr
+142771 + 0 with mate mapped to a different chr (mapQ>=5)
+```
+- ce bam n'a pas de duplicats (on le voit en comparant ce flagstat avec celui precedent de ts les alignements sans les duplicats). conitnuer la comparaison n'aurait pas de sens car ce sont les memes contenus. Solution : construire un script qui va utiliser tous les fastq et faire les étapes jusqu'au flagstat puis on recupère les flagstats. Cependant cela a déjà été fait avec nos anciens travaux de generations de bam pour la selection d'outils de detection de SV. En examinant ces flagstat (on a verifié qu'aucune étape éliminant les duplicats n'a été faite avant les avoir obtenus), on voit que nous n'avons aucun cas de bam avec des duplicats. 
+- **To do : nous devons allons chercher des donnes avec des duplicats (2 fastq, et une ref) puis run le pipeline sans et avec les duplicats éliminés via les flags.**
+
 ## III - Problème 3 : impact de ne pas faire un indelrealigner
+il s'agit de faire le HC directement avec le bam qui a été sorted et indexed avec picardtools sortsam.
+- calling : HC **(to do : Your job 1374575 ("amad_hc_pp_nodup_noIR") has been submitted)**
+```
+java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T HaplotypeCaller -R ../test8_0_REFERENCE_with_faidx/MSU7.fa -I ../test6_sortsam/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.bam -o ./AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.bam_noindelrealign_raw_snp_indels.vcf -rf BadCigar -allowPotentiallyMisencodedQuals
+```
 ## IV - Problème 4 : impact de ne pas nettoyer les reads avant alignement
 ## Problème 5 : impact de faire un UnifiedGenotyper au lieu d'un HC
 l'expérience des developpers de Toggle est que qu'en 7 jours HC a tourné et la sélection des variants n'était meme pas encore faite. Et qu'à coté Unifiedgenotyper donnait en 3 jours les résultats jusqu'à finir la sélection des variants. En comparant aussi, les résultats n'étaient pas si différents en terme de gain de variants détectés avec HC au point de devoir y mettre 4 jours+ encore. d'où UG a été choisi pour ces analyses.
