@@ -143,7 +143,14 @@ cherchons les intervalles nécessitant un realignement
 - NB1 : le message important dans les erreurs avec gatk est en fin de la stderror.
 - NB2 : Pour vérifier les options d'un outil, faire : 
 /usr/bin/java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T RealignerTargetCreator --help
-- NB3 : le repertoire test8_0_REFERENCE_with_faidx contient 3 fichiers nécessaire (la reference .fa, son index .fai et un .dict et ils doivent avoir tous les 3 le meme prefixe tel que [abc.fa abc.fa.fa abc.dict]). Explication ici (https://gatkforums.broadinstitute.org/gatk/discussion/1601/how-can-i-prepare-a-fasta-file-to-use-as-reference). cette prépration de la référence est pour la suite prévu dans une partie 8-0-Préparation référence
+- NB3 : le repertoire test8_0_REFERENCE_with_faidx contient 3 fichiers nécessaire (la reference .fa, son index .fai et un .dict et ils doivent avoir tous les 3 le meme prefixe tel que [abc.fa abc.fa.fa abc.dict]). Explication ici (https://gatkforums.broadinstitute.org/gatk/discussion/1601/how-can-i-prepare-a-fasta-file-to-use-as-reference). En résumé, faire ces deux commandes suivantes pour creer 1-un dictionnaire (contenant liste des contigs) et 2-un index (permettant d'accéder à une position précise pour une recherche plus rapide) : 
+
+``` 
+java -jar /usr/local/picard-tools-2.5.0/picard.jar CreateSequenceDictionary REFERENCE=MSU7.fa OUTPUT=MSU7.dict
+```
+```
+samtools faidx MSU7.fa 
+``` 
 - NB4 : cette erreur peut être rencontrée : `ERROR MESSAGE: SAM/BAM file SAMFileReader [your_bam_file] appears to be using the wrong encoding for quality scores: we encountered an extremely high quality score`. il s'agit alors du fait que la qualité des bases sont encodés dans l'ancien encodage qui est déprécié et que certains outils prennent mais que cela risque d'offset leurs calculs alors ils le signalent. L format de qualité reconnu par la specification SAM est Q0 == ASCII 33, c'est il y'a un ajout de 31 sur ce que les valeurs doivent actuellement etre. Les outils doivent soustraire alors juste 31 de chaque qualité de base et calculer avec cela. 
 Pour cela il faut ajouter le flag `--fix_misencoded_quality_scores (-fixMisencodedQuals)` geeralement. l'exception est quand on doit ajouter `-allowPotentiallyMisencodedQuals`pour l'etape "PrintReads" de base recalibration (BaseRecalibrator sera fait avec "--fix_misencoded_quality_scores (-fixMisencodedQuals)")
 les liens suivants sont interessants pour la question : 
