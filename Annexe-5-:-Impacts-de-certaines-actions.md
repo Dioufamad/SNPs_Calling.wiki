@@ -113,7 +113,7 @@ java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T RealignerTargetCre
 ```
 java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T IndelRealigner -R ../test8_0_REFERENCE_with_faidx/MSU7.fa -I ../test6_sortsam/AX227_vsMSU7_bwamem_ara_nodup_sorted_idxed.bam -targetIntervals ../test8_1_RealignerTargetCreator/AX227_vsMSU7_bwamem_ara_nodup_sorted_idxed_aMBQSsinceRTC.intervals -o ./AX227_vsMSU7_bwamem_ara_nodup_sorted_idxed_realigned_aMBQSsinceRTC.bam -allowPotentiallyMisencodedQuals
 ```
-- calling : HC **(to do : Your job 1374565 ("amad_hc_ara_aMBQSsinceRTC") has been submitted)**
+- calling : HC **(done!)**
 ```
 java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T HaplotypeCaller -R ../test8_0_REFERENCE_with_faidx/MSU7.fa -I ../test8_2_IndelRealigner/AX227_vsMSU7_bwamem_ara_nodup_sorted_idxed_realigned_aMBQSsinceRTC.bam -o ./AX227_vsMSU7_bwamem_ara_nodup_sorted_idxed_realignedbam_aMBQSsinceRTC.bam_raw_snp_indels.vcf -rf BadCigar -allowPotentiallyMisencodedQuals
 ```
@@ -157,11 +157,64 @@ rapport généré :
 
 ## III - Problème 3 : impact de ne pas faire un indelrealigner
 il s'agit de faire le HC directement avec le bam qui a été sorted et indexed avec picardtools sortsam.
-- calling : HC **(to do : Your job 1374575 ("amad_hc_pp_nodup_noIR") has been submitted)**
+- calling : HC **(done!)**
 ```
 java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T HaplotypeCaller -R ../test8_0_REFERENCE_with_faidx/MSU7.fa -I ../test6_sortsam/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.bam -o ./AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.bam_noindelrealign_raw_snp_indels.vcf -rf BadCigar -allowPotentiallyMisencodedQuals
 ```
 ## IV - Problème 4 : impact de ne pas nettoyer les reads avant alignement
+*4_2_bwa_mem : 
+```
+bwa mem -t 2 -T 30 -M ../test4_1_bwaindex/MSU7.fa ../FASTQ-RAW-2MOD/AX227_1.fq.gz ../FASTQ-RAW-2MOD/AX227_2.fq.gz -R '@RG\tID:AX227\tSM:AX227\tPL:Illumina' > AX227_raw_vsMSU7_bwamem.sam
+```
+- runtime : Real time: 1876.650 sec; CPU: 3777.946 sec
+*samtoolsview selection by tag + conversion in bam : 
+```
+samtools view -b -S -h -f 0x2 -F 0x400 -o AX227_raw_vsMSU7_bwamem_pp_nodup.bam ../test4_2_bwamem/AX227_raw_vsMSU7_bwamem.sam
+```
+*picardtools sorting and bam indexing : 
+```
+java -Xmx12g -jar /usr/local/picard-tools-2.5.0/picard.jar SortSam VALIDATION_STRINGENCY=SILENT CREATE_INDEX=TRUE SORT_ORDER=coordinate INPUT=../test5_sview/AX227_raw_vsMSU7_bwamem_pp_nodup.bam OUTPUT=./AX227_raw_vsMSU7_bwamem_pp_nodup_sorted_idxed.bam
+```
+-Elapsed time: 2,56 minutes.
+* samtools flagstats : 
+```
+flagstat ../test6_sortsam/AX227_raw_vsMSU7_bwamem_pp_nodup_sorted_idxed.bam > AX227_raw_vsMSU7_bwamem_pp_nodup_sorted_idxed.samtoolsFlagstat
+```
+stats obtained: 
+```
+5534363 + 0 in total (QC-passed reads + QC-failed reads)
+5145 + 0 secondary
+0 + 0 supplementary
+0 + 0 duplicates
+5534363 + 0 mapped (100.00% : N/A)
+5529218 + 0 paired in sequencing
+2764609 + 0 read1
+2764609 + 0 read2
+5529218 + 0 properly paired (100.00% : N/A)
+5529218 + 0 with itself and mate mapped
+0 + 0 singletons (0.00% : N/A)
+0 + 0 with mate mapped to a different chr
+0 + 0 with mate mapped to a different chr (mapQ>=5)
+```
+* realignertargetcreator : 
+```
+java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T RealignerTargetCreator -R ../test8_0_REFERENCE_with_faidx/MSU7.fa -I ../test6_sortsam/AX227_raw_vsMSU7_bwamem_pp_nodup_sorted_idxed.bam -o ./AX227_raw_vsMSU7_bwamem_pp_nodup_sorted_idxed.intervals -allowPotentiallyMisencodedQuals
+```
+- runtime :  Total runtime 356.06 secs, 5.93 min, 0.10 hours
+* indelrealigner : 
+```
+java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T IndelRealigner -R ../test8_0_REFERENCE_with_faidx/MSU7.fa -I ../test6_sortsam/AX227_raw_vsMSU7_bwamem_pp_nodup_sorted_idxed.bam -targetIntervals ../test8_1_RealignerTargetCreator/AX227_raw_vsMSU7_bwamem_pp_nodup_sorted_idxed.intervals -o ./AX227_raw_vsMSU7_bwamem_pp_nodup_sorted_idxed_realigned_aMBQSsinceRTC.bam -allowPotentiallyMisencodedQuals
+```
+- runtime :  Total runtime 170.82 secs, 2.85 min, 0.05 hours
+* haplotypecaller : 
+[[script de lancement haplotypecaller comme un job car il a de longs runtimes| Script 1 : lancement de HC as job]]
+
+(Your job 1377981 ("amad_rawfq_hc_pp_nodup") has been submitted)
+- runtime : 
+Your job 1377982 ("amad_rawfq_hc_pp_nodup_bioinfq") has been submitted)
+- runtime :  
+
+
 ## Problème 5 : impact de faire un UnifiedGenotyper au lieu d'un HC
 l'expérience des developpers de Toggle est que qu'en 7 jours HC a tourné et la sélection des variants n'était meme pas encore faite. Et qu'à coté Unifiedgenotyper donnait en 3 jours les résultats jusqu'à finir la sélection des variants. En comparant aussi, les résultats n'étaient pas si différents en terme de gain de variants détectés avec HC au point de devoir y mettre 4 jours+ encore. d'où UG a été choisi pour ces analyses.
 NB : ne pas oublier que HC fait une detection en suivant un cadre qu'il deplace et donc recorrige si certaines incohérences lui apparaissent sur un cadre ou alors cela donne naissance à de nouveau variants. Cela est utile en medecine humaine ou le moindre variant à fréquence aussi faible qu'il puisse etre peut une cible thérapeutique et donc dans ce cas HC ou des callers plus orientées low freaquencies variants vont etre demandés et les faibles différences entre sorties ne seront pas à occulter
