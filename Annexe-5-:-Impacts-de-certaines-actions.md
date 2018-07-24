@@ -218,3 +218,16 @@ Your job 1377982 ("amad_rawfq_hc_pp_nodup_bioinfq") has been submitted)
 ## Problème 5 : impact de faire un UnifiedGenotyper au lieu d'un HC
 l'expérience des developpers de Toggle est que qu'en 7 jours HC a tourné et la sélection des variants n'était meme pas encore faite. Et qu'à coté Unifiedgenotyper donnait en 3 jours les résultats jusqu'à finir la sélection des variants. En comparant aussi, les résultats n'étaient pas si différents en terme de gain de variants détectés avec HC au point de devoir y mettre 4 jours+ encore. d'où UG a été choisi pour ces analyses.
 NB : ne pas oublier que HC fait une detection en suivant un cadre qu'il deplace et donc recorrige si certaines incohérences lui apparaissent sur un cadre ou alors cela donne naissance à de nouveau variants. Cela est utile en medecine humaine ou le moindre variant à fréquence aussi faible qu'il puisse etre peut une cible thérapeutique et donc dans ce cas HC ou des callers plus orientées low freaquencies variants vont etre demandés et les faibles différences entre sorties ne seront pas à occulter
+**Explication correcte de la différence entre HC t UG:** HC et UG utilisent tous deux un model de vraisemblance bayesien pour le genotypage. UG va faire ce calcul et émettre en meme temps les genotypes et frequences alléliques les plus vraissemblables et cela pour la population de N echantillons fournis en entrée, un genotype etant pour un echantillon. HC lui, avant de faire ce calcul va, dans la fenetre sur laquelle ce calcul se fait (qu'il fait par election d'active regions), construire des graphes DE Bruijn
+
+Pour voir l'impact en termes de pourcentage de variants en plus detectés par HC par rapport à UG, il faudrait comparer 2 detections HC et UG. Leurs options utilisées doivent être assez proche en terme de vérité biologique pour le calcul q'elles font. il faudrait donc un set de valeurs d'options de UG assez proche de celles utilisiées jusqu'ici par HC
+
+* [[les lignes de commandes que l'on utilisait dans HC jusqu'ici |Sortie 14 : batch 1 d'options pour HC ]]
+* source infos HC : (https://software.broadinstitute.org/gatk/documentation/tooldocs/3.8-0/org_broadinstitute_gatk_tools_walkers_haplotypecaller_HaplotypeCaller.php)
+* [[comprehension et options à surveiller de UG |Outil 2 : UnifiedGenotyper]]
+* source infos UG : (https://software.broadinstitute.org/gatk/documentation/tooldocs/3.8-0/org_broadinstitute_gatk_tools_walkers_genotyper_UnifiedGenotyper.php)
+
+
+ 
+* 
+
