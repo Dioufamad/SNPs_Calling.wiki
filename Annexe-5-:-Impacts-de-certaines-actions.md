@@ -59,7 +59,7 @@ vcf1 = ../test8_3_1_HaplotypeCaller/r900_AX227_raw_vsMSU7_bwamem_pp_nodup_sorted
 vcf2 = ../test8_3_1_HaplotypeCaller/bioinfq_AX227_raw_vsMSU7_bwamem_pp_nodup_sorted_idxed_realigned_aMBQSsinceRTC_raw_snp_indels.vcf
 
 nom_comparaison = Compare_HC_vs_UG_onbioinfoq.txt
-vcf1 = ../test8_3_1_HaplotypeCaller/bioinfq_AX227_raw_vsMSU7_bwamem_pp_nodup_sorted_idxed_realigned_aMBQSsinceRTC_raw_snp_indels.vcf
+vcf1 = ../test8_3_1_HaplotypeCaller/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realignedbam_aMBQSsinceRTC.bam_raw_snp_indels.vcf
 vcf2 = ../test8_3_1_UnifiedGenotyper/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realigned_aMBQSsinceRTC_byUG_raw_snp_indels.vcf
 ```
 the unique set of vcf files used are these : 
