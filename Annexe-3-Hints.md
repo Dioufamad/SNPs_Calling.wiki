@@ -89,5 +89,9 @@ for f in *; do mv "$f" r900_"$f"; done
 ```
 - redirects both stdout and stderr to filenamee : 
 ```
-yourcommand &>filename
+yourcommand &>filename 
+```
+and to append to that same file : 
+```
+anothercommand &>>filename
 ```
