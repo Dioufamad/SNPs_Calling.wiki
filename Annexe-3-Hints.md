@@ -82,3 +82,8 @@ rsync -arv ./* /home/adiouf/adiouf_div/
 ```
 rsync -arv /home/adiouf/adiouf_div/* /data3/projects/SV/SV_2018/adiouf_div/
 ```
+
+- rename with a prefix all files in a folder : 
+```
+for f in *; do mv "$f" r900_"$f"; done
+```
