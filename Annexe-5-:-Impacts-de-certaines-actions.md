@@ -1,4 +1,5 @@
-# Vision : 
+# Prologue : 
+## 1 - Vision : 
 *L'idée de cette partie est de montrer comment certaines précautions prises dans le pipeline aurait eu un impact si elles n'étaient pas prise.
 - le point de comparaison est fait avec les sorties normalisées du caller et de faire vt peek.
 - on normalise pour enlever tous les appels identiques mais resprésentés juste différemment dans le vcf de sortie.
@@ -6,6 +7,19 @@
 - une possibilité sera de lancer bk et pindel sur ces sorties ou les bam ayant donnés ces sorties pour aller pécher indels et sv
 - on pourrait étendre en soumettant ces sorties/bam le ayant donné aux sv callers de ma sélection
 * L'objectif est de poser ce que peut se passer pour chaque action et en même temps voir ce que nos softs puisent selon le traitement des données qu'on leur fourni
+## 2 -  Méthode de comparaison
+### Préparation des données
+NB : pour comparer deux vcf souvent il est demandé la version compressée gz du vcf. pour le créer, faire : 
+Download & install with make the latest tabix jar at http://sourceforge.net/projects/samtools/files/tabix/.
+see here for the installation help (http://iobio.io/2015/09/03/install-run-tabix/). Once you have successfully compiled Tabix (and bgzip), you can compress your vcf files with the following command:
+	$ /path/to/tabix/bgzip myvcf.vcf
+	$ /path/to/tabix/tabix -p vcf myvcf.vcf.gz
+These two commands will create two new files: the compressed vcf (.vcf.gz) and the index (.vcf.gz.tbi). Now you are ready to run vcf.iobio or gene.iobio, selecting these two files when prompted.
+The manual page for Tabix and BGZip can be found at http://samtools.sourceforge.net/tabix.shtml.
+### Normalisation
+
+
+
 # I-Problème 1 : -fix_misencoded_quality_scores ou -allowPotentiallyMisencodedQuals ou --useOriginalQualities : 
 * l'option fix_misencoded_quality_scores permet de changer l'encodage en soustraiyant 31 et trvaillant avec l'ancien encodage Sanger. Si ceci n'est pas fait et que HC travaille avec l'ancien encodage et que c'est la nouvelle qui est présente, il y'aura bcp de callings ratés. voyons si ceci est le cas : comparer 2 calling non filtré (celui obtenu sans le fix et celui avec le fix).
 -Résultat : en voulant lancer la meme cmd de l'HC mais avec le fix des quality scores des bases, on a : 
@@ -34,13 +48,7 @@ java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T HaplotypeCaller -R
 - [[sdtout de HaplotypeCaller avec -allowPotentiallyMisencodedQuals (sortie 11)|Sortie 11 : sdtout de HaplotypeCaller avec -allowPotentiallyMisencodedQuals]]
 
 - resultats de la comparaison avec le calling avec un fix : 
-NB : pour comparer deux vcf souvent il est demande la version compressée gz du vcf. pour le créer, faire : 
-Download & install with make the latest tabix jar at http://sourceforge.net/projects/samtools/files/tabix/.
-see here for the installation help (http://iobio.io/2015/09/03/install-run-tabix/). Once you have successfully compiled Tabix (and bgzip), you can compress your vcf files with the following command:
-	$ /path/to/tabix/bgzip myvcf.vcf
-	$ /path/to/tabix/tabix -p vcf myvcf.vcf.gz
-These two commands will create two new files: the compressed vcf (.vcf.gz) and the index (.vcf.gz.tbi). Now you are ready to run vcf.iobio or gene.iobio, selecting these two files when prompted.
-The manual page for Tabix and BGZip can be found at http://samtools.sourceforge.net/tabix.shtml.
+
  
 - mettre ici ce que l'on a appris de la comparaison entre une detection avec un fixMisencodedQuals et un allowMisencodedQuals: - [[comparasion avec un vt peek entre une detection avec un fixMisencodedQuals et un allowMisencodedQuals (sortie 12)|Sortie 12 : comparasion avec un vt peek entre une detection avec un fixMisencodedQuals et un allowMisencodedQuals]]
 ```
@@ -228,6 +236,4 @@ Pour voir l'impact en termes de pourcentage de variants en plus detectés par HC
 * source infos UG : (https://software.broadinstitute.org/gatk/documentation/tooldocs/3.8-0/org_broadinstitute_gatk_tools_walkers_genotyper_UnifiedGenotyper.php)
 
 
- 
-* 
 
