@@ -95,3 +95,7 @@ and to append to that same file :
 ```
 anothercommand &>>filename
 ```
+- empty a file
+```
+echo -n "" > file
+```
