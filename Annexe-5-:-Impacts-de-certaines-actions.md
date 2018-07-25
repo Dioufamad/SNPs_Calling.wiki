@@ -9,14 +9,92 @@
 * L'objectif est de poser ce que peut se passer pour chaque action et en même temps voir ce que nos softs puisent selon le traitement des données qu'on leur fourni
 ## 2 -  Méthode de comparaison
 ### Préparation des données
-NB : pour comparer deux vcf souvent il est demandé la version compressée gz du vcf. pour le créer, faire : 
+NB : pour manipuler des deux vcf souvent il est demandé la version compressée gz du vcf. pour le créer, faire : 
 Download & install with make the latest tabix jar at http://sourceforge.net/projects/samtools/files/tabix/.
 see here for the installation help (http://iobio.io/2015/09/03/install-run-tabix/). Once you have successfully compiled Tabix (and bgzip), you can compress your vcf files with the following command:
 	$ /path/to/tabix/bgzip myvcf.vcf
 	$ /path/to/tabix/tabix -p vcf myvcf.vcf.gz
 These two commands will create two new files: the compressed vcf (.vcf.gz) and the index (.vcf.gz.tbi). Now you are ready to run vcf.iobio or gene.iobio, selecting these two files when prompted.
 The manual page for Tabix and BGZip can be found at http://samtools.sourceforge.net/tabix.shtml.
-### Normalisation
+### Comparaison
+en le faisant avec la suite vt, pas besoin de .gz et les vcf sont obtenus avec leur index. on peut y aller directement.
+- creer le fichier de comparison : 
+```
+ touch trial_compare.txt
+```
+- normalisation du vcf (a faire pour chacun des vcf à comparer)
+```
+vt normalize raw.vcf -r ../../test8_0_REFERENCE_with_faidx/MSU7.fa -o trial1.normalized.vcf &>> trial_compare.txt
+```
+- eliminer les duplicats : (a faire pour chacun des vcf à comparer)
+```
+vt uniq trial1.normalized.vcf -o trial1.normalized.uniq.vcf &>> trial_compare.txt 
+```
+- summary du contenu du vc : (à faire pour chacun des vcf à comparer)
+```
+vt peek trial1.normalized.uniq.vcf &>> trial_compare.txt
+```
+**Démarche : **
+we have these comparisons to make  
+```
+nom_comparaison = Compare_fixMBQS_vs_allowMBQSsinceIR_vs_allowMBQSsinceRTC_onr900q.txt
+vcf1 = ../test8_3_1_HaplotypeCaller/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realignedbam_raw_snp_indels.vcf
+vcf2 = ../test8_3_1_HaplotypeCaller/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realignedbam_misencBQSallowed_raw_snp_indels.vcf
+vcf3 = ../test8_3_1_HaplotypeCaller/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realignedbam_aMBQSsinceRTC.bam_raw_snp_indels.vcf
+
+nom_comparaison = Compare_ppnodup_vs_aranodup_onr900q.txt
+vcf1 = ../test8_3_1_HaplotypeCaller/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realignedbam_aMBQSsinceRTC.bam_raw_snp_indels.vcf
+vcf2 = ../test8_3_1_HaplotypeCaller/AX227_vsMSU7_bwamem_ara_nodup_sorted_idxed_realignedbam_aMBQSsinceRTC.bam_raw_snp_indels.vcf
+
+nom_comparaison = Compare_HCwithIR_vs_HCwoIR_onr900q.txt
+vcf1 = ../test8_3_1_HaplotypeCaller/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realignedbam_aMBQSsinceRTC.bam_raw_snp_indels.vcf
+vcf2 = ../test8_3_1_HaplotypeCaller/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.bam_noindelrealign_raw_snp_indels.vcf
+
+nom_comparaison = Compare_cleanedfq_vs_rawfq_onr900q.txt
+vcf1 = ../test8_3_1_HaplotypeCaller/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realignedbam_aMBQSsinceRTC.bam_raw_snp_indels.vcf
+vcf2 = ../test8_3_1_HaplotypeCaller/r900_AX227_raw_vsMSU7_bwamem_pp_nodup_sorted_idxed_realigned_aMBQSsinceRTC_raw_snp_indels.vcf
+
+nom_comparaison = Compare_HConr900q_vs_HConbionfoq.txt
+vcf1 = ../test8_3_1_HaplotypeCaller/r900_AX227_raw_vsMSU7_bwamem_pp_nodup_sorted_idxed_realigned_aMBQSsinceRTC_raw_snp_indels.vcf
+vcf2 = ../test8_3_1_HaplotypeCaller/bioinfq_AX227_raw_vsMSU7_bwamem_pp_nodup_sorted_idxed_realigned_aMBQSsinceRTC_raw_snp_indels.vcf
+
+nom_comparaison = Compare_HC_vs_UG_onbioinfoq.txt
+vcf1 = ../test8_3_1_HaplotypeCaller/bioinfq_AX227_raw_vsMSU7_bwamem_pp_nodup_sorted_idxed_realigned_aMBQSsinceRTC_raw_snp_indels.vcf
+vcf2 = ../test8_3_1_UnifiedGenotyper/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realigned_aMBQSsinceRTC_byUG_raw_snp_indels.vcf
+```
+the unique set of vcf files used are these : 
+```
+vcf1 = ../test8_3_1_HaplotypeCaller/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realignedbam_raw_snp_indels.vcf
+vcf2 = ../test8_3_1_HaplotypeCaller/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realignedbam_misencBQSallowed_raw_snp_indels.vcf
+vcf3 = ../test8_3_1_HaplotypeCaller/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realignedbam_aMBQSsinceRTC.bam_raw_snp_indels.vcf
+
+nom_comparaison = Compare_ppnodup_vs_aranodup_onr900q.txt
+vcf2 = ../test8_3_1_HaplotypeCaller/AX227_vsMSU7_bwamem_ara_nodup_sorted_idxed_realignedbam_aMBQSsinceRTC.bam_raw_snp_indels.vcf
+
+nom_comparaison = Compare_HCwithIR_vs_HCwoIR_onr900q.txt
+vcf2 = ../test8_3_1_HaplotypeCaller/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed.bam_noindelrealign_raw_snp_indels.vcf
+
+nom_comparaison = Compare_cleanedfq_vs_rawfq_onr900q.txt
+vcf2 = ../test8_3_1_HaplotypeCaller/r900_AX227_raw_vsMSU7_bwamem_pp_nodup_sorted_idxed_realigned_aMBQSsinceRTC_raw_snp_indels.vcf
+
+nom_comparaison = Compare_HConr900q_vs_HConbionfoq.txt
+vcf2 = ../test8_3_1_HaplotypeCaller/bioinfq_AX227_raw_vsMSU7_bwamem_pp_nodup_sorted_idxed_realigned_aMBQSsinceRTC_raw_snp_indels.vcf
+nom_comparaison = Compare_HC_vs_UG_onbioinfoq.txt
+vcf2 = ../test8_3_1_UnifiedGenotyper/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realigned_aMBQSsinceRTC_byUG_raw_snp_indels.vcf
+```
+
+we just have to treat them and the rest is reporting comparisons to a table of our making :
+
+to prepare the comparison files only these three commandes are to be done for each vcf to compare (each time replace with the root name of the vcf to be analysed): 
+```
+vt normalize AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realigned_aMBQSsinceRTC_byUG_raw_snp_indels.vcf -r ../test8_0_REFERENCE_with_faidx/MSU7.fa -o AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realigned_aMBQSsinceRTC_byUG_raw_snp_indels.normalized.vcf &> AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realigned_aMBQSsinceRTC_byUG_raw_snp_indels.normalize_stdout.txt
+```
+```
+vt uniq AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realigned_aMBQSsinceRTC_byUG_raw_snp_indels.normalized.vcf -o AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realigned_aMBQSsinceRTC_byUG_raw_snp_indels.normalized.uniq.vcf &> AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realigned_aMBQSsinceRTC_byUG_raw_snp_indels.uniq_stdout.txt
+```
+```
+vt peek AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realigned_aMBQSsinceRTC_byUG_raw_snp_indels.normalized.uniq.vcf &> AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realigned_aMBQSsinceRTC_byUG_raw_snp_indels.peek_stdout.txt
+```
 
 
 
