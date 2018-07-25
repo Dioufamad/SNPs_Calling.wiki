@@ -170,4 +170,4 @@ java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T UnifiedGenotyper -
 ```
 java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T UnifiedGenotyper -R ../test8_0_REFERENCE_with_faidx/MSU7.fa -I ../test8_2_IndelRealigner/AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realigned_aMBQSsinceRTC.bam -o ./AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realignedbam_aMBQSsinceRTC.bam_raw_snp_indels.vcf -rf BadCigar -allowPotentiallyMisencodedQuals
 ```
-now try it on script and let it run with a normal indelrealignedbam pp nop dup (Your job 1378367 ("amad_ug_pp_nodup_bioinfq") has been submitted)
+now try it on script and let it run with a normal indelrealignedbam pp nop dup (Your job 1378367 ("amad_ug_pp_nodup_bioinfq") has been submitted--> done)
