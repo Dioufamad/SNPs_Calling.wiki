@@ -87,3 +87,7 @@ rsync -arv /home/adiouf/adiouf_div/* /data3/projects/SV/SV_2018/adiouf_div/
 ```
 for f in *; do mv "$f" r900_"$f"; done
 ```
+- redirects both stdout and stderr to filenamee : 
+```
+yourcommand &>filename
+```
