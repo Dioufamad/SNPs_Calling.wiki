@@ -1,3 +1,4 @@
+```
 tranfert donnees master -> noeud
 commande executee: java -Xmx12g -jar /usr/local/gatk-3.3/GenomeAnalysisTK.jar -T HaplotypeCaller -R ../test8_0_REFERENCE_with_faidx/MSU7.fa -I ../AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realigned_aMBQSsinceRTC.bam -o ./AX227_vsMSU7_bwamem_pp_nodup_sorted_idxed_realignedbam_aMBQSsinceRTC.bam_raw_snp_indels.vcf -rf BadCigar -allowPotentiallyMisencodedQuals
 INFO  17:33:03,137 HelpFormatter - -------------------------------------------------------------------------------- 
@@ -883,3 +884,4 @@ WARN  00:32:57,391 RestStorageService - Adjusted time offset in response to Requ
 INFO  00:32:57,948 GATKRunReport - Uploaded run statistics report to AWS S3 
 Transfert donnees node -> project_folder
 Suppression des donnees sur le noeud
+```
