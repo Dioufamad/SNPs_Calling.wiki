@@ -572,43 +572,59 @@ Cmd :
 optionals params : 
 ```
 
+
 # VI-Posibilités d'amélioration du pipeline : 
-
-## VI-1-voir si pour chaque soft il y'a mieux actuellement
--atropos vs cutadapt
--minimap2 vs bwa mem
-
-## VI-2-s'inspirer du SNP calling in the 1000 Genomes Project 
-
-Over the course of the 1000 Genomes Project, how variants were called from the samples changed quite dramatically. Two clear lessons from the project were, when considering low coverage data, calling from multiple samples at once produces more, higher quality variants and considering the sites discovered from multiple algorithms improved the discovery rate and accuracy of discovery. Many different programs and strategies were developed over the duration of the project. The publications referred to at the top of this page are the best place to get a description of what programs were used and how the 1000 Genomes variant calling pipeline was run (http://www.internationalgenome.org/analysis)
-
-## VI-3-filtering du calling 
--conseils (https://www.researchgate.net/post/What_are_the_essential_SNP_filtering_criteria_one_should_follow_before_performing_GWAS_analysis)
-- Evaluer la profondeur et l'uiliser pour filtrer les résukats du calling : 
-http://www.gettinggeneticsdone.com/2014/03/visualize-coverage-exome-targeted-ngs-bedtools.html
-- un pipeline éliminant les SNP proches car penant qu'ils sont issus de recombinaison...not understood and feared to be old resultats now outdated. to be reviewed. (http://userweb.eng.gla.ac.uk/cosmika.goswami/snp_calling/SNPCalling.html)
-- SnpSift : (http://snpeff.sourceforge.net/SnpSift.html)
-
-# VI-4-Commentaires sur le format vcf 
-- les Phred-scaled quality scores : 
-GATK | Doc #4260 | Phred-scaled Quality Scores (https://software.broadinstitute.org/gatk/documentation/article.php?id=4260)
-- le format gGVCF vs VCF : 
-(https://gatkforums.broadinstitute.org/gatk/discussion/4017/what-is-a-gvcf-and-how-is-it-different-from-a-regular-vcf) : 
-* les gVCF sont des VCF qui rapportent l'information liée à chaque position de la région séquencée et étudiée (intervalle d'intéret) et cela que cette position soit variante ou pas. Ils sont similaires au VCF obtenu en utilisant l'option `--output_mode EMIT_ALL_SITES` De UnifiedGenotyper sauf qu'on utilisera HC pour les avoir. Ils sont utilisés pour les analyses de cohortes. 2 types de gVCF can be obtained with HC : 
-* With BP_RESOLUTION, you get a gVCF with an individual record at every site: either a variant record, or a non-variant record. 
-* With GVCF, you get a gVCF with individual variant records for variant sites, but the non-variant sites are grouped together into non-variant block records that represent intervals of sites for which the genotype quality (GQ) is within a certain range or band. The GQ ranges are defined in the ##GVCFBlock line of the gVCF header. The purpose of the blocks (also called banding) is to keep file size down, and there is no downside for the downstream analysis, so we do recommend using the -GVCF option.
-- use this workflow for cohort analysis : the principle is to analyse every bams of a sample until gvcf is obtained, join all sammple's bam and obtain one bam that you filter
-https://software.broadinstitute.org/gatk/documentation/article.php?id=3893
+# VI-1-Commentaires sur le format vcf 
+### VI-1-1-Infos dans le vcf : 
 - AD and DP : 
 * Allele depth and depth of coverage. These are complementary fields that represent two important ways of thinking about the depth of the data for this sample at this site. AD is the unfiltered allele depth, i.e. the number of reads that support each of the reported alleles. All reads at the position (including reads that did not pass the variant caller’s filters) are included in this number, except reads that were considered uninformative. Reads are considered uninformative when they do not provide enough statistical evidence to support one allele over another. 
 * DP is the filtered depth, at the sample level. This gives you the number of filtered reads that support each of the reported alleles. You can check the variant caller’s documentation to see which filters are applied by default. Only reads that passed the variant caller’s filters are included in this number. However, unlike the AD calculation, uninformative reads are included in DP. See the Tool Documentation for more details on AD (DepthPerAlleleBySample) and DP (Coverage) for more details
 * Reads that are not used for calling are not counted in the DP measure, but are included in AD
 
+### VI-1-2-les Phred-scaled quality scores : 
+GATK | Doc #4260 | Phred-scaled Quality Scores (https://software.broadinstitute.org/gatk/documentation/article.php?id=4260)
+
+## VI-1-3-filtering du calling 
+-conseils (https://www.researchgate.net/post/What_are_the_essential_SNP_filtering_criteria_one_should_follow_before_performing_GWAS_analysis)
+- Evaluer la profondeur et l'uiliser pour filtrer les résukats du calling : 
+http://www.gettinggeneticsdone.com/2014/03/visualize-coverage-exome-targeted-ngs-bedtools.html
+- un pipeline éliminant les SNP proches car penant qu'ils sont issus de recombinaison...not understood and feared to be old resultats now outdated. to be reviewed. (http://userweb.eng.gla.ac.uk/cosmika.goswami/snp_calling/SNPCalling.html)
+
+
+### le format gGVCF vs VCF : 
+(https://gatkforums.broadinstitute.org/gatk/discussion/4017/what-is-a-gvcf-and-how-is-it-different-from-a-regular-vcf) : 
+- les gVCF sont des VCF qui rapportent l'information liée à chaque position de la région séquencée et étudiée (intervalle d'intéret) et cela que cette position soit variante ou pas. Ils sont similaires au VCF obtenu en utilisant l'option `--output_mode EMIT_ALL_SITES` De UnifiedGenotyper sauf qu'on utilisera HC pour les avoir. Ils sont utilisés pour les analyses de cohortes. 2 types de gVCF can be obtained with HC : 
+* With BP_RESOLUTION, you get a gVCF with an individual record at every site: either a variant record, or a non-variant record. 
+* With GVCF, you get a gVCF with individual variant records for variant sites, but the non-variant sites are grouped together into non-variant block records that represent intervals of sites for which the genotype quality (GQ) is within a certain range or band. The GQ ranges are defined in the ##GVCFBlock line of the gVCF header. The purpose of the blocks (also called banding) is to keep file size down, and there is no downside for the downstream analysis, so we do recommend using the -GVCF option.
+- use this workflow for cohort analysis : the principle is to analyse every bams of a sample until gvcf is obtained, join all sammple's bam and obtain one bam that you filter
+https://software.broadinstitute.org/gatk/documentation/article.php?id=3893
+
+
+
+
+
+
+## VI-3-Idées : 
+
+### VI-3-1-s'inspirer du SNP calling in the 1000 Genomes Project : 
+
+Over the course of the 1000 Genomes Project, how variants were called from the samples changed quite dramatically. Two clear lessons from the project were, when considering low coverage data, calling from multiple samples at once produces more, higher quality variants and considering the sites discovered from multiple algorithms improved the discovery rate and accuracy of discovery. Many different programs and strategies were developed over the duration of the project. The publications referred to at the top of this page are the best place to get a description of what programs were used and how the 1000 Genomes variant calling pipeline was run (http://www.internationalgenome.org/analysis)
+
+### VI-3-2 GWAS : 
+
+## VI-3-3-voir si pour chaque soft il y'a mieux actuellement : 
+-atropos vs cutadapt
+-minimap2 vs bwa mem
+-SNPf
+-SnpSift : (http://snpeff.sourceforge.net/SnpSift.html)
+
+
+
 
 # VII-Méthodes de représentation/Evaluation/comparaison
-## VII-1-Normalisation
-- vtnormalise and vcfeval in RTG tools sont les meilleures options actuelles pour cela.(https://doi.org/10.1016/j.csbj.2018.01.003). bcftools, gatk et vt ont été comparés pour la normalisation : vt is best (https://genome.sph.umich.edu/wiki/Variant_Normalization). vt et bcftools ont la meme normalisation mais vt a eu l'algo en 1er. gatk ne normalise bien que les biallelic; les multiallelic ou autres variants mixés (des SNP adjacents à des indels) ne peuvent être alignés à gauche par gatk (de tels cas après réalignemnt avec vt par ex peuvent se rèveler n'etre que de simples indels d'où l'importance de la normalisation)
-- vt : (https://github.com/atks/vt) et its wiki (https://genome.sph.umich.edu/wiki/Vt) 
+## VII-1-Normalisation (https://genome.sph.umich.edu/wiki/Variant_Normalization)
+- vtnormalise and vcfeval in RTG tools sont les meilleures options actuelles pour cela.(https://doi.org/10.1016/j.csbj.2018.01.003). bcftools, gatk et vt ont été comparés pour la normalisation : vt is best . vt et bcftools ont la meme normalisation mais vt a eu l'algo en 1er. gatk ne normalise bien que les biallelic; les multiallelic ou autres variants mixés (des SNP adjacents à des indels) ne peuvent être alignés à gauche par gatk (de tels cas après réalignemnt avec vt par ex peuvent se rèveler n'etre que de simples indels d'où l'importance de la normalisation)
+- **vt :** (https://github.com/atks/vt) et its wiki (https://genome.sph.umich.edu/wiki/Vt) 
 voir ici [[Vt (outil 1)|Outil 1 : vt]]
 - algorithmique de la normalisation : 
 un vcf peut contenir plusieurs repésentations d'une meme variation. Ces variantions peuvent etre reduites en les normalisant pour atteindre une form canonique et puis enlevant par la suite les doublons. La normalisation effectue l'alignement à gauche et la parcimonie des variants ds le vcf. L'algorithme suivi par vt pour installer cet alignement à gauche et cet parsimonie a deux parties : 
@@ -621,6 +637,7 @@ voir figure ci dessous or explication ici (https://genome.sph.umich.edu/wiki/Var
 - NB1 : revoir les variants communs comme SINE, LINE, ALU (https://fr.wikipedia.org/wiki/S%C3%A9quence_r%C3%A9p%C3%A9t%C3%A9e) et numt (https://en.wikipedia.org/wiki/NUMT)
 
 ## VII-2-Comparaison de sorties de calling et leur représentation liées
+
 ### VII-2-1-faire des calculs et tracés de diagramm de Venn (à voir)
 - comparer avec RTG tools (https://github.com/RealTimeGenomics/rtg-tools) : 
 
@@ -632,7 +649,7 @@ http://circos.ca/intro/genomic_data/img/circos-conde-nast-large.png
 
 
 
-# Notes
+# Abbréviations : 
 - GATK : Genome Analysis Toolkit
 
 # Conclusion 
