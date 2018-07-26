@@ -600,27 +600,6 @@ http://www.gettinggeneticsdone.com/2014/03/visualize-coverage-exome-targeted-ngs
 https://software.broadinstitute.org/gatk/documentation/article.php?id=3893
 
 
-
-
-
-
-## VI-3-Idées : 
-
-### VI-3-1-s'inspirer du SNP calling in the 1000 Genomes Project : 
-
-Over the course of the 1000 Genomes Project, how variants were called from the samples changed quite dramatically. Two clear lessons from the project were, when considering low coverage data, calling from multiple samples at once produces more, higher quality variants and considering the sites discovered from multiple algorithms improved the discovery rate and accuracy of discovery. Many different programs and strategies were developed over the duration of the project. The publications referred to at the top of this page are the best place to get a description of what programs were used and how the 1000 Genomes variant calling pipeline was run (http://www.internationalgenome.org/analysis)
-
-### VI-3-2 GWAS : 
-
-## VI-3-3-voir si pour chaque soft il y'a mieux actuellement : 
--atropos vs cutadapt
--minimap2 vs bwa mem
--SNPf
--SnpSift : (http://snpeff.sourceforge.net/SnpSift.html)
-
-
-
-
 # VII-Méthodes de représentation/Evaluation/comparaison
 ## VII-1-Normalisation (https://genome.sph.umich.edu/wiki/Variant_Normalization)
 - vtnormalise and vcfeval in RTG tools sont les meilleures options actuelles pour cela.(https://doi.org/10.1016/j.csbj.2018.01.003). bcftools, gatk et vt ont été comparés pour la normalisation : vt is best . vt et bcftools ont la meme normalisation mais vt a eu l'algo en 1er. gatk ne normalise bien que les biallelic; les multiallelic ou autres variants mixés (des SNP adjacents à des indels) ne peuvent être alignés à gauche par gatk (de tels cas après réalignemnt avec vt par ex peuvent se rèveler n'etre que de simples indels d'où l'importance de la normalisation)
@@ -638,15 +617,31 @@ voir figure ci dessous or explication ici (https://genome.sph.umich.edu/wiki/Var
 
 ## VII-2-Comparaison de sorties de calling et leur représentation liées
 
+
 ### VII-2-1-faire des calculs et tracés de diagramm de Venn (à voir)
-- comparer avec RTG tools (https://github.com/RealTimeGenomics/rtg-tools) : 
+
 
 ## VII-2-2-Circos plots
 - The genome is a large structure with localized regions of interest, frequently separated by large oceans of uninteresting sequence. To help visualize data in this context, Circos can create images with variable axis scaling, permitting local magnification of genomic regions to be controlled without cropping. Scale smoothing ensures that the magnification level changes smoothly. In combination with axis breaks and custom ideogram order, the final image can be easily tuned to offer the clearest illustration of your data.
 http://circos.ca/intro/genomic_data/img/circos-conde-nast-large.png
 - The graphic shows the human genome annotated with data related to genes implicated in disease, regions of variation found in various populations, and regions of similarity between chromosomes.
 
+# VIII-Idées : 
 
+## VIII-1-s'inspirer du SNP calling in the 1000 Genomes Project : 
+
+Over the course of the 1000 Genomes Project, how variants were called from the samples changed quite dramatically. Two clear lessons from the project were, when considering low coverage data, calling from multiple samples at once produces more, higher quality variants and considering the sites discovered from multiple algorithms improved the discovery rate and accuracy of discovery. Many different programs and strategies were developed over the duration of the project. The publications referred to at the top of this page are the best place to get a description of what programs were used and how the 1000 Genomes variant calling pipeline was run (http://www.internationalgenome.org/analysis)
+
+## VIIII-2 GWAS : 
+
+## VIII-3-nouvelles pistes  
+-atropos vs cutadapt
+-minimap2 vs bwa mem
+-SNPf
+-SnpSift : (http://snpeff.sourceforge.net/SnpSift.html)
+- bedtools : http://bedtools.readthedocs.io/en/latest/
+- comparaison de 2 vcfs : https://www.reddit.com/r/bioinformatics/comments/5jqqsj/comparing_variants_from_two_vcfs/
+- comparer avec RTG tools (https://github.com/RealTimeGenomics/rtg-tools) : 
 
 
 # Abbréviations : 
