@@ -268,6 +268,9 @@ K : mettre ici les options de filtrages à utiliser pour un vcf super stringeant
 ### 8-3-4 Comparaison de plusieurs points critiques du pipeline
 voir ici : - [[Impacts de certaines actions (Annexe 5)|Annexe 5 : Impacts de certaines actions]]
 certaines actions dans le pipeline sont comprises an termes de "pourqoui on le fait?"; il est interessant de connaitre au moins une fois ce que cela fait qu'elles n'aient pas été faites ou si elles sont mal faites.
+Les résultats de telles comparaisons sont figurées dans ce tableau avec des commentaires liées
+(https://docs.google.com/spreadsheets/d/1QAOB-1CDk5rP7dtROi1Wl6qRok7b6LbTmoeKB-ZkFzI/edit?usp=sharing). **Cette figure propose un version simplifiée du pipeline avec les choix faits.**
+
 
 
 ##  8-4-PrintReads
