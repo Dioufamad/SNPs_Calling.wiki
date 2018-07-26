@@ -576,10 +576,12 @@ optionals params :
 # VI-Posibilités d'amélioration du pipeline : 
 # VI-1-Commentaires sur le format vcf 
 ### VI-1-1-Infos dans le vcf : 
-- AD and DP : 
-* Allele depth and depth of coverage. These are complementary fields that represent two important ways of thinking about the depth of the data for this sample at this site. AD is the unfiltered allele depth, i.e. the number of reads that support each of the reported alleles. All reads at the position (including reads that did not pass the variant caller’s filters) are included in this number, except reads that were considered uninformative. Reads are considered uninformative when they do not provide enough statistical evidence to support one allele over another. 
+ 
+* Allele depth (AD) and depth of coverage (DP). These are complementary fields that represent two important ways of thinking about the depth of the data for this sample at this site. AD is the unfiltered allele depth, i.e. the number of reads that support each of the reported alleles. All reads at the position (including reads that did not pass the variant caller’s filters) are included in this number, except reads that were considered uninformative. Reads are considered uninformative when they do not provide enough statistical evidence to support one allele over another. 
 * DP is the filtered depth, at the sample level. This gives you the number of filtered reads that support each of the reported alleles. You can check the variant caller’s documentation to see which filters are applied by default. Only reads that passed the variant caller’s filters are included in this number. However, unlike the AD calculation, uninformative reads are included in DP. See the Tool Documentation for more details on AD (DepthPerAlleleBySample) and DP (Coverage) for more details
 * Reads that are not used for calling are not counted in the DP measure, but are included in AD
+* ambiguously mapped reads (mapping quality = 0)indicative of high reference sequence homology, as such regions are known toproduce many false positives; 
+* shading of mismatched bases by read base quality, as clusters of bases of low quality can be indicative of sequencing errors;
 
 ### VI-1-2-les Phred-scaled quality scores : 
 GATK | Doc #4260 | Phred-scaled Quality Scores (https://software.broadinstitute.org/gatk/documentation/article.php?id=4260)
@@ -589,6 +591,11 @@ GATK | Doc #4260 | Phred-scaled Quality Scores (https://software.broadinstitute.
 - Evaluer la profondeur et l'uiliser pour filtrer les résukats du calling : 
 http://www.gettinggeneticsdone.com/2014/03/visualize-coverage-exome-targeted-ngs-bedtools.html
 - un pipeline éliminant les SNP proches car penant qu'ils sont issus de recombinaison...not understood and feared to be old resultats now outdated. to be reviewed. (http://userweb.eng.gla.ac.uk/cosmika.goswami/snp_calling/SNPCalling.html)
+- essayer ce tuto (http://ddocent.com/filtering/)
+- How can I filter a vcf filter a VCF file on minimum genotype depth and genotype quality for each sample. criterias `sample.DP > 10 and sample.GQ > 15` : 
+```
+bcftools view  -i  'MIN(FMT/DP)>10 & MIN(FMT/GQ)>15'   my.vcf.gz
+```
 
 
 ### le format gGVCF vs VCF : 
@@ -616,9 +623,12 @@ voir figure ci dessous or explication ici (https://genome.sph.umich.edu/wiki/Var
 - NB1 : revoir les variants communs comme SINE, LINE, ALU (https://fr.wikipedia.org/wiki/S%C3%A9quence_r%C3%A9p%C3%A9t%C3%A9e) et numt (https://en.wikipedia.org/wiki/NUMT)
 
 ## VII-2-Comparaison de sorties de calling et leur représentation liées
+- essayer ce tuto (https://wiki.bits.vib.be/index.php/NGS_Exercise.6)
+- highlights changes and cases of things filtered by IGV:  (https://www.mendeley.com/research-papers/variant-review-integrative-genomics-viewer/?utm_source=desktop&utm_medium=1.19.1&utm_campaign=open_catalog&userDocumentId=%7B3fef3af2-75ea-4f82-a0b5-b2517fa4d5db%7D) or more at (http://software.broadinstitute.org/software/igv/).
 
 
 ### VII-2-1-faire des calculs et tracés de diagramm de Venn (à voir)
+-essaer ce tuto (https://rdrr.io/github/jjellis/GenomicVis/man/vcf.venn.html)
 
 
 ## VII-2-2-Circos plots
