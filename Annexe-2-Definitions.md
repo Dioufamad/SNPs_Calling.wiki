@@ -20,4 +20,4 @@ https://www.quora.com/Why-are-transitions-more-common-than-transversions-in-DNA-
 
 - Variant classification : 
 https://genome.sph.umich.edu/wiki/Variant_classification
-- 
+- Germline and somatic mutations differences : (http://ib.bioninja.com.au/standard-level/topic-3-genetics/33-meiosis/somatic-vs-germline-mutatio.html). a germline mutation is heritable at 50% and a somatic mutation is not heritable. (Something has to be in the gametes to be transmitted. is somatic everything happening out of the gametes).
