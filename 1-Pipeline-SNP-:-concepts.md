@@ -624,7 +624,7 @@ voir figure ci dessous or explication ici (https://genome.sph.umich.edu/wiki/Var
 
 ## VII-2-Comparaison de sorties de calling et leur représentation liées
 - essayer ce tuto (https://wiki.bits.vib.be/index.php/NGS_Exercise.6)
-- highlights changes and cases of things filtered by IGV:  (https://www.mendeley.com/research-papers/variant-review-integrative-genomics-viewer/?utm_source=desktop&utm_medium=1.19.1&utm_campaign=open_catalog&userDocumentId=%7B3fef3af2-75ea-4f82-a0b5-b2517fa4d5db%7D) or more at (http://software.broadinstitute.org/software/igv/).
+- highlights changes and cases of things filtered by IGV:  (https://www.mendeley.com/research-papers/variant-review-integrative-genomics-viewer/?utm_source=desktop&utm_medium=1.19.1&utm_campaign=open_catalog&userDocumentId=%7B3fef3af2-75ea-4f82-a0b5-b2517fa4d5db%7D) or more at (http://software.broadinstitute.org/software/igv/). you can get IGV here (https://www.igv.org/)
 
 
 ### VII-2-1-faire des calculs et tracés de diagramm de Venn (à voir)
